@@ -1,0 +1,5 @@
+{
+  "database": {
+    "rules": "cloud/database.rules.json"
+  }
+}

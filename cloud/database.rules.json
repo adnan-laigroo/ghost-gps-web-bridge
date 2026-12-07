@@ -1,0 +1,26 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "bridges": {
+          "$bridgeId": {
+            "commands": {
+              "$commandId": {
+                ".validate": "newData.hasChildren(['type', 'commandId', 'createdAt', 'expiresAt', 'payload']) && newData.child('type').val().matches(/^(discover|set_target|start|stop_restore|play_route|pause_route|joystick)$/) && newData.child('expiresAt').isNumber()"
+              }
+            },
+            "results": {
+              "$commandId": {
+                ".validate": "newData.hasChildren(['state', 'updatedAt']) && newData.child('state').val().matches(/^(accepted|running|completed|failed|expired)$/)"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

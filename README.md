@@ -4,7 +4,7 @@ Free, browser-hosted dashboard preview and design repository for a Windows bridg
 
 The web dashboard handles sign-in, device status, map controls, and ad placement. The bridge runs on the customer's Windows PC and communicates with connected iPhones over USB or the local Wi-Fi network. The cloud never connects directly to an iPhone.
 
-> Status: a visual dashboard prototype is hosted on GitHub Pages. Its controls are demo-only. Accounts, cloud command relay, and the Windows bridge are not implemented yet.
+> Status: the hosted dashboard now includes Firebase sign-in and a live bridge-control panel. The sample map remains demo-only. Configure a Firebase project and run the Windows bridge before live controls can be verified against devices.
 
 ## Architecture
 
@@ -28,11 +28,11 @@ Read [the architecture](docs/architecture.md), [security model](docs/security.md
 | Web dashboard | React, TypeScript, Vite | A clean hosted UI that can be updated without replacing the bridge. |
 | Prototype hosting | GitHub Pages Free | Publishes this public repository's static Vite build at a free `github.io` URL. |
 | Later production hosting | Cloudflare Pages Free | Optional if the project needs a separate deployment pipeline or `pages.dev` hostname. |
-| Accounts and command relay | Firebase Authentication + Realtime Database (Spark) | Email/password accounts and a realtime channel the browser and bridge can both reach. |
-| Windows bridge | Python 3.11, existing `pymobiledevice3` integration, PyInstaller | Reuses the working device layer and ships as a simple `.exe`, not a user-managed Python script. |
+| Accounts and command relay | Firebase Authentication + Realtime Database (Spark) | Email/password accounts and a realtime channel shared by the browser and bridge. |
+| Windows bridge | Python 3.11, existing `pymobiledevice3` integration, PyInstaller | Local source adapter is in `bridge/`; Windows packaging is still required for an `.exe`. |
 | Ads | Approved web ad provider; evaluate Google Ad Manager web interstitials | Same-page, frequency-capped interstitials on eligible web navigation. Never an ad for every control click. |
 
-See [hosting details and limits](docs/hosting.md). GitHub Pages hosts only static files; the current preview has no account service or phone-control backend.
+See [Firebase setup](cloud/README.md) and the [Windows bridge guide](bridge/README.md). GitHub Pages hosts only the static dashboard; Firebase and the local bridge must be configured separately.
 
 ## Intended use flow
 

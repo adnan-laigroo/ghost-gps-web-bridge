@@ -1,0 +1,36 @@
+name: Build Windows bridge
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bridge/**'
+      - '.github/workflows/build-windows-bridge.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install bridge dependencies
+        run: python -m pip install -r bridge/requirements.txt
+      - name: Package bridge
+        run: >-
+          pyinstaller --noconfirm --clean --onedir --console --name GhostGPSBridge
+          --collect-all pymobiledevice3 --collect-all keyring --collect-all pytun_pmd3
+          --collect-all pykdebugparser bridge/bridge.py
+      - name: Verify frozen runtime imports
+        run: .\dist\GhostGPSBridge\GhostGPSBridge.exe --bundle-smoke-check
+      - name: Publish bridge artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GhostGPSBridge-Windows-x64
+          path: dist/GhostGPSBridge/
+          if-no-files-found: error

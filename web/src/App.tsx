@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import LiveControl from './LiveControl'
 
 type Place = { name: string; country: string; lat: string; lon: string; tag: string }
 type DemoDevice = { id: string; name: string; model: string; color: string }
@@ -110,7 +111,7 @@ function App() {
           <a href="https://github.com/adnan-laigroo/ghost-gps-web-bridge/blob/main/docs/architecture.md">How it works</a>
         </nav>
         <div className="top-actions">
-          <span className="demo-pill"><i /> PREVIEW MODE</span>
+          <span className="demo-pill"><i /> LIVE PILOT + PREVIEW</span>
           <button className="account-button" type="button" title="Accounts are planned, not available in this preview">
             <span className="avatar">A</span><span>Account</span><span className="chevron">⌄</span>
           </button>
@@ -129,10 +130,12 @@ function App() {
           </a>
         </section>
 
+        <LiveControl />
+
         <section className="preview-notice" aria-label="Demo limitation">
           <span className="notice-icon">i</span>
-          <div><strong>Preview only — no bridge is connected.</strong><span>The controls below update this screen only. They do not change any iPhone's location.</span></div>
-          <a href="#bridge">How to connect a bridge <span>→</span></a>
+          <div><strong>Visual preview area below.</strong><span>Its sample devices, map, and demo controls never send commands to an iPhone.</span></div>
+          <a href="#bridge">Bridge setup <span>→</span></a>
         </section>
 
         <section className="metrics-grid" aria-label="Device lab status">

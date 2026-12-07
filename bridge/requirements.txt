@@ -1,0 +1,4 @@
+pymobiledevice3>=11.69.1,<12
+requests>=2.32,<3
+keyring>=25,<26
+pyinstaller>=6.10,<7
