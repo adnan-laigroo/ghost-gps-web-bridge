@@ -9,7 +9,7 @@ Make the dashboard accessible from a browser while keeping all iPhone pairing, U
 ### Web client
 
 - React + TypeScript + Vite single-page app.
-- Hosted as static assets on Cloudflare Pages.
+- The current visual prototype is hosted as static assets on GitHub Pages. A later production deployment may use Cloudflare Pages.
 - Uses Firebase Authentication for sign-in and Firebase Realtime Database for scoped device/bridge state and commands.
 - Holds no Firebase Admin credential or other cloud secret.
 

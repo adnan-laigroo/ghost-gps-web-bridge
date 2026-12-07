@@ -1,19 +1,19 @@
 # Ghost GPS Web Bridge
 
-Design repository for a free, browser-hosted control dashboard and a small Windows bridge for authorized iPhone location testing.
+Free, browser-hosted dashboard preview and design repository for a Windows bridge used in authorized iPhone location testing.
 
 The web dashboard handles sign-in, device status, map controls, and ad placement. The bridge runs on the customer's Windows PC and communicates with connected iPhones over USB or the local Wi-Fi network. The cloud never connects directly to an iPhone.
 
-> Status: architecture and implementation plan. The hosted product is not implemented in this repository yet.
+> Status: a visual dashboard prototype is hosted on GitHub Pages. Its controls are demo-only. Accounts, cloud command relay, and the Windows bridge are not implemented yet.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  B[Browser dashboard\nReact + TypeScript] -->|Firebase Auth + RTDB| C[Firebase cloud\nAuth + Realtime Database]
+  B[Browser dashboard\nReact + TypeScript] -->|Firebase Auth + RTDB, planned| C[Firebase cloud\nAuth + Realtime Database]
   A[Windows bridge\nPython + pymobiledevice3] -->|outbound HTTPS/SSE| C
   A -->|USB or local Wi-Fi| I[iPhone fleet]
-  B -->|static site| H[Cloudflare Pages]
+  B -->|static prototype| H[GitHub Pages]
   B -. ads on eligible web pages .-> AD[Ad Manager / approved ad provider]
 ```
 
@@ -26,12 +26,13 @@ Read [the architecture](docs/architecture.md), [security model](docs/security.md
 | Part | Technology | Why |
 | --- | --- | --- |
 | Web dashboard | React, TypeScript, Vite | A clean hosted UI that can be updated without replacing the bridge. |
-| Static hosting | Cloudflare Pages Free | Static site hosting with free `pages.dev` URL and free static asset delivery. |
+| Prototype hosting | GitHub Pages Free | Publishes this public repository's static Vite build at a free `github.io` URL. |
+| Later production hosting | Cloudflare Pages Free | Optional if the project needs a separate deployment pipeline or `pages.dev` hostname. |
 | Accounts and command relay | Firebase Authentication + Realtime Database (Spark) | Email/password accounts and a realtime channel the browser and bridge can both reach. |
 | Windows bridge | Python 3.11, existing `pymobiledevice3` integration, PyInstaller | Reuses the working device layer and ships as a simple `.exe`, not a user-managed Python script. |
 | Ads | Approved web ad provider; evaluate Google Ad Manager web interstitials | Same-page, frequency-capped interstitials on eligible web navigation. Never an ad for every control click. |
 
-See [hosting details and limits](docs/hosting.md). Free hosting is for prototype and small beta use; it does not promise production uptime or unlimited command traffic.
+See [hosting details and limits](docs/hosting.md). GitHub Pages hosts only static files; the current preview has no account service or phone-control backend.
 
 ## Intended use flow
 

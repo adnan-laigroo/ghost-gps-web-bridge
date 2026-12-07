@@ -2,11 +2,17 @@
 
 Checked **8 December 2026**. Vendor quotas and terms can change; re-check linked pages before production deployment.
 
-## Recommended beta stack
+## Prototype hosting: GitHub Pages
+
+This public repository deploys the static React/Vite preview to GitHub Pages using a GitHub Actions workflow. GitHub Pages is available for public repositories on GitHub Free. Vite requires a build step and a repository-specific base path for a `username.github.io/repository/` URL; both are configured in this repository. [GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Vite static deployment](https://vite.dev/guide/static-deploy).
+
+GitHub Pages serves the frontend only. It does not provide Firebase accounts, a realtime command backend, or the Windows bridge. This preview makes no phone changes.
+
+## Later beta stack
 
 ### Cloudflare Pages Free — web files
 
-Host the React/Vite static dashboard on Cloudflare Pages and initially use the free `*.pages.dev` hostname. Cloudflare currently lists 500 builds per month on the Free plan, unlimited static-asset requests, and a 25 MiB maximum per asset. Requests to server functions are subject to Workers quotas, so keep the first release static and send authenticated database traffic directly to Firebase. [Pages limits](https://developers.cloudflare.com/pages/platform/limits/) · [Pages pricing](https://developers.cloudflare.com/pages/functions/pricing/)
+If a separate product host is useful later, host the React/Vite static dashboard on Cloudflare Pages and initially use the free `*.pages.dev` hostname. Cloudflare currently lists 500 builds per month on the Free plan, unlimited static-asset requests, and a 25 MiB maximum per asset. Requests to server functions are subject to Workers quotas, so keep the first release static and send authenticated database traffic directly to Firebase. [Pages limits](https://developers.cloudflare.com/pages/platform/limits/) · [Pages pricing](https://developers.cloudflare.com/pages/functions/pricing/)
 
 A custom domain is optional for the private beta but costs money to register. Ad-provider approval may require a proper owned domain and a public site with enough useful content; do not count on ads serving from a `pages.dev` preview.
 
@@ -18,7 +24,7 @@ Current Spark allowances relevant to this design:
 
 - Authentication: no-cost provider access; the Firebase Auth docs list 3,000 daily active users on Spark for most providers.
 - Realtime Database: 100 simultaneous connections, 1 GB stored, and 10 GB/month downloads.
-- Cloudflare static hosting avoids spending Firebase Hosting's 360 MB/day Spark transfer quota on the dashboard assets.
+- External static hosting avoids spending Firebase Hosting's 360 MB/day Spark transfer quota on the dashboard assets.
 - On Spark, hitting a Realtime Database quota can reject connections or turn off further usage until the quota resets. For two live connections per active user (browser and bridge), 100 connections is enough for a small pilot, not a large public launch.
 
 Sources: [Firebase pricing](https://firebase.google.com/pricing/), [Authentication usage limits](https://firebase.google.com/docs/auth/limits), [Realtime Database limits](https://firebase.google.com/docs/database/usage/limits), [Spark quota behavior](https://firebase.google.com/docs/database/faq-and-troubleshooting).

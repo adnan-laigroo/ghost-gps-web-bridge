@@ -4,7 +4,7 @@ The repository is design-first. Build in small slices and keep the current Windo
 
 ## Phase 0 — cloud project and rules
 
-- Create Firebase project on Spark and Cloudflare Pages project.
+- Create Firebase project on Spark; deploy the prototype to GitHub Pages or Cloudflare Pages.
 - Configure email/password Auth and the `users/{uid}` Realtime Database rules.
 - Deploy a static hello/dashboard shell.
 - Add emulator-based checks for authenticated read/write isolation and expired command rejection.
