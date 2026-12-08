@@ -4,7 +4,7 @@ Free, browser-hosted dashboard preview and design repository for a Windows bridg
 
 The web dashboard handles sign-in, device status, map controls, and ad placement. The bridge runs on the customer's Windows PC and communicates with connected iPhones over USB or the local Wi-Fi network. The cloud never connects directly to an iPhone.
 
-> Status: the hosted dashboard includes Firebase sign-in and a live bridge-control panel. The sample map remains demo-only. A Firebase project is not configured yet, so live sign-in and browser-to-bridge commands remain disabled until its web settings and database rules are added.
+> Status: the public GitHub Pages dashboard and Windows bridge are deployed. Firebase Authentication, the Singapore Realtime Database, owner-scoped rules, the GitHub Pages authorized domain, and the five Firebase build variables are configured. The dashboard build must be rerun after the web variables were added. The sample map remains demo-only; real-device control still requires a Windows bridge and an authorized, paired iPhone.
 
 ## Architecture
 
@@ -32,15 +32,16 @@ Read [the architecture](docs/architecture.md), [security model](docs/security.md
 | Windows bridge | Python 3.11, existing `pymobiledevice3` integration, PyInstaller | A Windows x64 pilot artifact is built by GitHub Actions on each main-branch update. |
 | Ads | Approved web ad provider; evaluate Google Ad Manager web interstitials | Same-page, frequency-capped interstitials on eligible web navigation. Never an ad for every control click. |
 
-See [Firebase setup](cloud/README.md) and the [Windows bridge guide](bridge/README.md). GitHub Pages hosts the static dashboard; Firebase must be configured separately before live controls can connect.
+See [Firebase setup](cloud/README.md) and the [Windows bridge guide](bridge/README.md). GitHub Pages hosts the static dashboard; Firebase supplies sign-in and the command relay.
 
 ## Current release steps
 
-1. Create a Firebase Spark project and follow [the Firebase setup](cloud/README.md), including setting the five `VITE_FIREBASE_*` GitHub repository variables. The Pages workflow reads these values during its build.
-2. Deploy the database rules using the Firebase CLI as described in that setup guide.
-3. Download the `GhostGPSBridge-Windows-x64` artifact from the latest successful [Build Windows bridge](https://github.com/adnan-laigroo/ghost-gps-web-bridge/actions/workflows/build-windows-bridge.yml) run. Expand the ZIP and run `GhostGPSBridge.exe` from the extracted folder.
-4. Follow [the Windows bridge guide](bridge/README.md) to set the Firebase web API key and Realtime Database URL in the Windows process environment, then sign in using the same account created on the hosted site.
-5. Pair one authorized iPhone to that Windows PC and test Discover → Apply → Start → Stop & restore before adding other devices.
+1. Open the hosted dashboard and create an account with email/password.
+2. Download the latest `GhostGPSBridge-Windows-x64` artifact from the [Build Windows bridge workflow](https://github.com/adnan-laigroo/ghost-gps-web-bridge/actions/workflows/build-windows-bridge.yml). Extract the complete ZIP and start `GhostGPSBridge.exe`.
+3. Sign in to the bridge using the same account as the dashboard and leave it running.
+4. Pair one authorized iPhone to that Windows PC, then test Discover → Apply → Start → Stop & restore.
+
+For the Firebase project details, rules, troubleshooting and the setup needed to reproduce this deployment, see [Firebase setup](cloud/README.md). The Windows bridge guide covers install, connection and recovery steps.
 
 ## Intended use flow
 
