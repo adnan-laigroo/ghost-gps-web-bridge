@@ -4,7 +4,7 @@ Free, browser-hosted dashboard preview and design repository for a Windows bridg
 
 The web dashboard handles sign-in, device status, map controls, and ad placement. The bridge runs on the customer's Windows PC and communicates with connected iPhones over USB or the local Wi-Fi network. The cloud never connects directly to an iPhone.
 
-> Status: the public GitHub Pages dashboard and Windows bridge are deployed. Firebase Authentication, the Singapore Realtime Database, owner-scoped rules, the GitHub Pages authorized domain, and the five Firebase build variables are configured. The dashboard build must be rerun after the web variables were added. The sample map remains demo-only; real-device control still requires a Windows bridge and an authorized, paired iPhone.
+> Status: the public GitHub Pages dashboard is rebuilt with Firebase configuration, and the Windows x64 pilot bridge is packaged as a GitHub Actions artifact. Firebase Authentication, the Singapore Realtime Database, owner-scoped rules, the GitHub Pages authorized domain, and all five Firebase build variables are configured. The sample map remains demo-only; a Windows/iPhone command round trip still needs to be verified on the tester's PC and authorized, paired iPhone.
 
 ## Architecture
 

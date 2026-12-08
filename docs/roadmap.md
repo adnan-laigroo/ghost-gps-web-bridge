@@ -1,29 +1,37 @@
 # Implementation roadmap
 
-The repository is design-first. Build in small slices and keep the current Windows USB workflow working until the bridge path is proven.
+## Current deployment status — December 9, 2026
 
-## Phase 0 — cloud project and rules
+- The public GitHub Pages dashboard is deployed with Firebase web configuration.
+- The Firebase Spark project has Email/Password authentication, a Singapore Realtime Database, and published owner-scoped rules.
+- GitHub Actions packages the Windows x64 bridge as a downloadable pilot artifact.
+- The repository includes the authenticated dashboard relay and Windows bridge path, but a physical Windows/iPhone command round trip has not been verified in this environment.
+- Live ads are not enabled. Ad provider approval and policy-compliant placements remain separate launch work.
+
+The next milestone is a tester-run end-to-end validation using a test account and one authorized, paired iPhone. Keep the bridge local to the PC that can see the device.
+
+## Phase 0 — cloud project and rules — complete
 
 - Create Firebase project on Spark; deploy the prototype to GitHub Pages or Cloudflare Pages.
 - Configure email/password Auth and the `users/{uid}` Realtime Database rules.
 - Deploy a static hello/dashboard shell.
 - Add emulator-based checks for authenticated read/write isolation and expired command rejection.
 
-## Phase 1 — bridge presence
+## Phase 1 — bridge presence — implemented; verify on tester hardware
 
 - Extract the existing `PhysicalDeviceManager` device adapter into a bridge package.
 - Add Windows tray/start/exit and sign-in UI.
 - Sign in, register a bridge ID, publish online/offline heartbeat, and list connected phones.
 - Package `GhostGPSBridge.exe` with PyInstaller. Store refresh token using Windows Credential Manager.
 
-## Phase 2 — one safe command round trip
+## Phase 2 — one safe command round trip — implemented; verify on tester hardware
 
 - Add only `discover`, `set_target`, `start`, and `stop_restore` command types.
 - Browser writes one command; bridge validates, executes locally, acknowledges; dashboard displays result.
 - Test duplicate commands, stale commands, cloud loss, device unplug, and stop/restore recovery before multi-phone route work.
 - Preserve per-device session isolation when adding multiple phones.
 
-## Phase 3 — hosted dashboard features
+## Phase 3 — hosted dashboard features — pilot UI implemented; verify commands against phones
 
 - Add map, coordinate search, favorites, route builder, joystick, and multi-device selection.
 - Send a route payload once and let the bridge simulate route points locally rather than round-tripping every point through the cloud.
