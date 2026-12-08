@@ -4,9 +4,9 @@ Checked **8 December 2026**. Vendor quotas and terms can change; re-check linked
 
 ## Prototype hosting: GitHub Pages
 
-This public repository deploys the static React/Vite preview to GitHub Pages using a GitHub Actions workflow. GitHub Pages is available for public repositories on GitHub Free. Vite requires a build step and a repository-specific base path for a `username.github.io/repository/` URL; both are configured in this repository. [GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Vite static deployment](https://vite.dev/guide/static-deploy).
+This public repository deploys the React/Vite dashboard to GitHub Pages using a GitHub Actions workflow. GitHub Pages is available for public repositories on GitHub Free. Vite requires a build step and a repository-specific base path for a `username.github.io/repository/` URL; both are configured in this repository. [GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Vite static deployment](https://vite.dev/guide/static-deploy).
 
-GitHub Pages serves the frontend only. It does not provide Firebase accounts, a realtime command backend, or the Windows bridge. This preview makes no phone changes.
+GitHub Pages serves the frontend only. Firebase provides accounts and the realtime command channel; the Windows bridge runs locally on the PC. Actual device commands are available after the user signs in and starts a configured bridge.
 
 ## Later beta stack
 

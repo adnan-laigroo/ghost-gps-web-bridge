@@ -13,7 +13,7 @@ The deployment is still a pilot: no physical Windows/iPhone round trip has been 
 1. Create a Firebase project on the no-cost Spark plan.
 2. Add a Web App. Enable **Authentication → Email/Password** and create a **Realtime Database**.
 3. In Authentication settings, add the hosted GitHub Pages domain to authorized domains.
-4. In GitHub repository **Settings → Secrets and variables → Actions → Variables**, add all five values from the Firebase web app config using these exact names: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`. These values are public client config, not admin secrets. Rerun the **Deploy prototype to GitHub Pages** workflow after adding them.
+4. In GitHub repository **Settings → Secrets and variables → Actions → Variables**, add all five values from the Firebase web app config using these exact names: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`. These values are public client config, not admin secrets. Rerun the **Deploy dashboard to GitHub Pages** workflow after adding them.
 5. For a local dashboard build, copy `cloud/.env.example` to the repository root as `.env.local` and enter the same values. Never put a service-account private key in the browser or bridge.
 6. Install the Firebase CLI, run `firebase login`, then `firebase use --add` to select the project and `firebase deploy --only database` to publish the checked-in rules. In this already-configured pilot, those rules were published in the Firebase Console.
 7. Create a test account on the site. Run the Windows bridge under that same trusted account.

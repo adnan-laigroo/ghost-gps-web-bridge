@@ -9,18 +9,18 @@ Make the dashboard accessible from a browser while keeping all iPhone pairing, U
 ### Web client
 
 - React + TypeScript + Vite single-page app.
-- The current visual prototype is hosted as static assets on GitHub Pages. A later production deployment may use Cloudflare Pages.
+- The browser dashboard is hosted as static assets on GitHub Pages. Firebase provides account and command relay services; the local Windows bridge talks to paired iPhones.
 - Uses Firebase Authentication for sign-in and Firebase Realtime Database for scoped device/bridge state and commands.
 - Holds no Firebase Admin credential or other cloud secret.
 
 ### Windows bridge
 
-- Python 3.11 background/tray app packaged as `GhostGPSBridge.exe` with PyInstaller.
+- Python 3.11 console app packaged as `GhostGPSBridge.exe` with PyInstaller.
 - Reuses the `pymobiledevice3` physical device adapter from the existing desktop app.
 - Discovers only devices visible to this PC over USB or paired local Wi-Fi.
 - Signs in to Firebase as the same user and streams only that user's bridge command path using the Realtime Database REST Server-Sent Events endpoint.
 - Uses a Windows Credential Manager-backed refresh token store; never stores the password in a config file.
-- Presents local connection/session status and a local **Stop & restore** action, even when the browser or cloud is unavailable.
+- Runs a local cleanup routine on normal Ctrl+C shutdown. The current console build does not have a tray UI or a separate on-screen local Stop button.
 
 ### Firebase
 
@@ -33,7 +33,7 @@ Make the dashboard accessible from a browser while keeping all iPhone pairing, U
 
 - Ad code runs only in the hosted website, never in the Windows bridge.
 - Start/stop/map interactions stay ad-free.
-- Any web interstitial is same-page, has a close option, and obeys the provider's frequency cap and consent rules.
+- Ads are not currently integrated. If added later, any web interstitial must be same-page, closable, and obey provider frequency caps and consent rules.
 - Do not show an ad after every button click.
 
 ## Command flow
@@ -47,7 +47,7 @@ sequenceDiagram
   U->>F: Sign in; write allowed command to own bridge inbox
   W->>F: Sign in; open authenticated stream for own inbox
   F-->>W: Deliver command event
-  W->>W: Validate owner, command type, expiry, nonce, coordinates
+  W->>W: Validate the authenticated account path, command type, expiry, and payload
   W->>P: Apply command through local USB/Wi-Fi developer session
   W->>F: Write acknowledgement and status
   F-->>U: Update device card/status
@@ -76,7 +76,7 @@ Commands should be allowlisted: `discover`, `set_target`, `start`, `stop_restore
 - Bridge heartbeat marks it online/offline. If the bridge disappears, the dashboard shows **Bridge offline** and disables start/location actions.
 - Session expiry or billing is out of scope; the planned model is ad-supported and free.
 - A cloud outage must not prevent the local Stop & restore action.
-- PC shutdown or loss of the USB/Wi-Fi device connection ends the developer session; this is not a permanent GPS override.
+- A device disconnect or PC shutdown can interrupt a developer session; normal bridge exit requests local cleanup. Recovery behavior must be validated on each supported iOS/Windows combination. This is not a permanent GPS override.
 
 ## Network path
 

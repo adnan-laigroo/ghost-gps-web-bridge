@@ -1,5 +1,5 @@
-import { onValue, push, ref, remove, set, type Unsubscribe } from 'firebase/database'
-import type { User } from 'firebase/auth'
+import { onValue, push, ref, remove, set, type Unsubscribe } from '@firebase/database'
+import type { User } from '@firebase/auth'
 import { firebaseDatabase } from './firebase'
 
 export type BridgeCommandType = 'discover' | 'set_target' | 'start' | 'stop_restore' | 'play_route' | 'pause_route' | 'joystick'

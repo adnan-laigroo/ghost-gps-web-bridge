@@ -1,6 +1,6 @@
-import { initializeApp, getApps } from 'firebase/app'
-import { getAuth } from 'firebase/auth'
-import { getDatabase } from 'firebase/database'
+import { initializeApp, getApps } from '@firebase/app'
+import { getAuth } from '@firebase/auth'
+import { getDatabase } from '@firebase/database'
 
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,

@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from 'firebase/auth'
+import { createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, type User } from '@firebase/auth'
 import { firebaseAuth, firebaseConfigured } from './firebase'
 
-type AuthValue = { user: User | null; ready: boolean; configured: boolean; signIn: (email: string, password: string) => Promise<void>; signUp: (email: string, password: string) => Promise<void>; logOut: () => Promise<void> }
+type AuthValue = { user: User | null; ready: boolean; configured: boolean; signIn: (email: string, password: string) => Promise<void>; signUp: (email: string, password: string) => Promise<void>; resetPassword: (email: string) => Promise<void>; logOut: () => Promise<void> }
 const AuthContext = createContext<AuthValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -16,6 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user, ready, configured: firebaseConfigured,
     signIn: async (email, password) => { if (!firebaseAuth) throw new Error('Firebase is not configured.'); await signInWithEmailAndPassword(firebaseAuth, email, password) },
     signUp: async (email, password) => { if (!firebaseAuth) throw new Error('Firebase is not configured.'); await createUserWithEmailAndPassword(firebaseAuth, email, password) },
+    resetPassword: async email => { if (!firebaseAuth) throw new Error('Firebase is not configured.'); await sendPasswordResetEmail(firebaseAuth, email) },
     logOut: async () => { if (firebaseAuth) await signOut(firebaseAuth) },
   }), [user, ready])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
