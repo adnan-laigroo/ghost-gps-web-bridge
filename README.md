@@ -8,7 +8,7 @@ A browser dashboard and local Windows bridge for authorized iPhone location-simu
 
 1. Open the [Ghost GPS dashboard](https://adnan-laigroo.github.io/ghost-gps-web-bridge/).
 2. Create an account or sign in. Complete [Firebase setup](cloud/README.md) only if the dashboard reports that the service is not configured.
-3. On the Windows PC paired with your authorized iPhone, download the latest successful `GhostGPSBridge-Windows-x64` artifact from [Windows bridge builds](https://github.com/adnan-laigroo/ghost-gps-web-bridge/actions/workflows/build-windows-bridge.yml). Open the newest successful run, choose **Artifacts**, download the ZIP, and extract the entire folder.
+3. On the Windows PC paired with your authorized iPhone, [download the current Windows bridge ZIP (84 MB)](https://github.com/adnan-laigroo/ghost-gps-web-bridge/actions/runs/48016832318/artifacts/16146894842). GitHub may ask you to sign in. For newer builds, open [Windows bridge build history](https://github.com/adnan-laigroo/ghost-gps-web-bridge/actions/workflows/build-windows-bridge.yml), choose the newest successful run, then download its `GhostGPSBridge-Windows-x64` artifact.
 4. Run `GhostGPSBridge.exe` from the extracted folder and sign in with the same account used on the dashboard. Keep the bridge open.
 5. Trust and pair the iPhone with Windows, then choose **Discover iPhones** in the dashboard. Set coordinates, apply the target, and choose **Start**. Use **Stop & restore** to end the developer simulation.
 
