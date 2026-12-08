@@ -14,7 +14,7 @@ The bridge uses Firebase Email/Password Authentication. It stores the refresh to
 
 ## Important current limits
 
-- This is source code, not a signed or packaged `.exe` yet.
+- Windows x64 pilot `.exe` builds are published as GitHub Actions artifacts by the **Build Windows bridge** workflow. Download the latest successful `GhostGPSBridge-Windows-x64` artifact, extract the ZIP, and run `GhostGPSBridge.exe` from its folder. This is an unsigned pilot executable; Windows SmartScreen may show a publisher warning.
 - A Firebase project, Email/Password Auth, Realtime Database, and deployed `cloud/database.rules.json` are prerequisites.
 - The controller and bridge currently share one Firebase user identity. Give that account only to trusted testers; separate bridge claims/roles require a trusted token issuer before a wider release.
 - Firebase identity and location simulation require internet; iPhone-to-PC control still uses USB or paired local Wi-Fi.

@@ -112,9 +112,9 @@ function App() {
         </nav>
         <div className="top-actions">
           <span className="demo-pill"><i /> LIVE PILOT + PREVIEW</span>
-          <button className="account-button" type="button" title="Accounts are planned, not available in this preview">
+          <a className="account-button" href="#live-control-title" title="Sign in to the live bridge controls">
             <span className="avatar">A</span><span>Account</span><span className="chevron">⌄</span>
-          </button>
+          </a>
         </div>
       </header>
 
@@ -193,9 +193,9 @@ function App() {
 
         <section id="bridge" className="bridge-card">
           <div className="bridge-symbol"><span>⌘</span><i /></div>
-          <div className="bridge-copy"><div className="panel-kicker">LOCAL WINDOWS BRIDGE <span className="coming-soon">IN DEVELOPMENT</span></div><h2>Keep the device connection on your PC.</h2><p>The bridge will pair with iPhones over USB or paired local Wi-Fi, then receive approved commands from this dashboard. It is not available to download yet.</p></div>
-          <div className="bridge-steps"><div><span>01</span><p>Install bridge<br /><small>Windows app</small></p></div><div><span>02</span><p>Connect iPhone<br /><small>USB or local Wi-Fi</small></p></div><div><span>03</span><p>Control in browser<br /><small>After sign-in is built</small></p></div></div>
-          <a className="bridge-link" href="https://github.com/adnan-laigroo/ghost-gps-web-bridge/blob/main/docs/roadmap.md">View build plan <span>↗</span></a>
+          <div className="bridge-copy"><div className="panel-kicker">LOCAL WINDOWS BRIDGE <span className="coming-soon">PILOT BUILD READY</span></div><h2>Keep the device connection on your PC.</h2><p>Download the Windows pilot from the latest successful Build Windows bridge run. Set up Firebase first, then sign in to the same test account in the dashboard and bridge.</p></div>
+          <div className="bridge-steps"><div><span>01</span><p>Set up Firebase<br /><small>Free Spark project</small></p></div><div><span>02</span><p>Install bridge<br /><small>Windows x64 build</small></p></div><div><span>03</span><p>Connect iPhone<br /><small>USB or paired Wi-Fi</small></p></div></div>
+          <a className="bridge-link" href="https://github.com/adnan-laigroo/ghost-gps-web-bridge/actions/workflows/build-windows-bridge.yml">Download pilot build <span>↗</span></a>
         </section>
 
         <section className="bottom-row">

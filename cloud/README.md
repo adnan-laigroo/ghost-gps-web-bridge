@@ -7,9 +7,10 @@ The web dashboard and Windows bridge use Firebase Authentication and Realtime Da
 1. Create a Firebase project on the no-cost Spark plan.
 2. Add a Web App. Enable **Authentication → Email/Password** and create a **Realtime Database**.
 3. In Authentication settings, add the hosted GitHub Pages origin to authorized domains.
-4. Copy `cloud/.env.example` to the repository root as `.env.local`, then enter the Web App config values. These are client configuration values; never put a service-account private key in the browser or bridge.
-5. Install the Firebase CLI, run `firebase login`, then `firebase use --add` to select the project and `firebase deploy --only database` to publish the checked-in rules.
-6. Create a test account on the site. Run the Windows bridge under that same trusted account.
+4. In GitHub repository **Settings → Secrets and variables → Actions → Variables**, add all five values from the Firebase web app config using these exact names: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`. These values are public client config, not admin secrets. Rerun the **Deploy prototype to GitHub Pages** workflow after adding them.
+5. For a local dashboard build, copy `cloud/.env.example` to the repository root as `.env.local` and enter the same values. Never put a service-account private key in the browser or bridge.
+6. Install the Firebase CLI, run `firebase login`, then `firebase use --add` to select the project and `firebase deploy --only database` to publish the checked-in rules.
+7. Create a test account on the site. Run the Windows bridge under that same trusted account.
 
 The browser writes commands under `users/{uid}/bridges/{bridgeId}/commands/{commandId}`. Each message includes an allowlisted type, id, timestamp, 60-second expiry, optional opaque device alias, and payload. The bridge listens to only that account's inbox, runs the local device adapter, publishes device state and an acknowledgement, then deletes the command. Raw iPhone UDIDs stay in the bridge's local alias file.
 

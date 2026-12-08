@@ -4,16 +4,16 @@ Free, browser-hosted dashboard preview and design repository for a Windows bridg
 
 The web dashboard handles sign-in, device status, map controls, and ad placement. The bridge runs on the customer's Windows PC and communicates with connected iPhones over USB or the local Wi-Fi network. The cloud never connects directly to an iPhone.
 
-> Status: the hosted dashboard now includes Firebase sign-in and a live bridge-control panel. The sample map remains demo-only. Configure a Firebase project and run the Windows bridge before live controls can be verified against devices.
+> Status: the hosted dashboard includes Firebase sign-in and a live bridge-control panel. The sample map remains demo-only. A Firebase project is not configured yet, so live sign-in and browser-to-bridge commands remain disabled until its web settings and database rules are added.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  B[Browser dashboard\nReact + TypeScript] -->|Firebase Auth + RTDB, planned| C[Firebase cloud\nAuth + Realtime Database]
+  B[Browser dashboard\nReact + TypeScript] -->|Firebase Auth + RTDB, after project setup| C[Firebase cloud\nAuth + Realtime Database]
   A[Windows bridge\nPython + pymobiledevice3] -->|outbound HTTPS/SSE| C
   A -->|USB or local Wi-Fi| I[iPhone fleet]
-  B -->|static prototype| H[GitHub Pages]
+  B -->|static pilot dashboard| H[GitHub Pages]
   B -. ads on eligible web pages .-> AD[Ad Manager / approved ad provider]
 ```
 
@@ -26,13 +26,21 @@ Read [the architecture](docs/architecture.md), [security model](docs/security.md
 | Part | Technology | Why |
 | --- | --- | --- |
 | Web dashboard | React, TypeScript, Vite | A clean hosted UI that can be updated without replacing the bridge. |
-| Prototype hosting | GitHub Pages Free | Publishes this public repository's static Vite build at a free `github.io` URL. |
+| Pilot hosting | GitHub Pages Free | Publishes this public repository's static Vite build at a free `github.io` URL. |
 | Later production hosting | Cloudflare Pages Free | Optional if the project needs a separate deployment pipeline or `pages.dev` hostname. |
 | Accounts and command relay | Firebase Authentication + Realtime Database (Spark) | Email/password accounts and a realtime channel shared by the browser and bridge. |
-| Windows bridge | Python 3.11, existing `pymobiledevice3` integration, PyInstaller | Local source adapter is in `bridge/`; Windows packaging is still required for an `.exe`. |
+| Windows bridge | Python 3.11, existing `pymobiledevice3` integration, PyInstaller | A Windows x64 pilot artifact is built by GitHub Actions on each main-branch update. |
 | Ads | Approved web ad provider; evaluate Google Ad Manager web interstitials | Same-page, frequency-capped interstitials on eligible web navigation. Never an ad for every control click. |
 
-See [Firebase setup](cloud/README.md) and the [Windows bridge guide](bridge/README.md). GitHub Pages hosts only the static dashboard; Firebase and the local bridge must be configured separately.
+See [Firebase setup](cloud/README.md) and the [Windows bridge guide](bridge/README.md). GitHub Pages hosts the static dashboard; Firebase must be configured separately before live controls can connect.
+
+## Current release steps
+
+1. Create a Firebase Spark project and follow [the Firebase setup](cloud/README.md), including setting the five `VITE_FIREBASE_*` GitHub repository variables. The Pages workflow reads these values during its build.
+2. Deploy the database rules using the Firebase CLI as described in that setup guide.
+3. Download the `GhostGPSBridge-Windows-x64` artifact from the latest successful [Build Windows bridge](https://github.com/adnan-laigroo/ghost-gps-web-bridge/actions/workflows/build-windows-bridge.yml) run. Expand the ZIP and run `GhostGPSBridge.exe` from the extracted folder.
+4. Follow [the Windows bridge guide](bridge/README.md) to set the Firebase web API key and Realtime Database URL in the Windows process environment, then sign in using the same account created on the hosted site.
+5. Pair one authorized iPhone to that Windows PC and test Discover → Apply → Start → Stop & restore before adding other devices.
 
 ## Intended use flow
 
