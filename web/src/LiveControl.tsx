@@ -15,6 +15,7 @@ export default function LiveControl() {
   const [token, setToken] = useState(() => getBridgeToken())
   const [tokenInput, setTokenInput] = useState(() => getBridgeToken())
   const [connected, setConnected] = useState(false)
+  const [bridgeOnline, setBridgeOnline] = useState(false)
   const [devices, setDevices] = useState<BridgeDevice[]>([])
   const [lat, setLat] = useState('51.5072')
   const [lon, setLon] = useState('-0.1276')
@@ -31,23 +32,32 @@ export default function LiveControl() {
   const [busy, setBusy] = useState(false)
 
   async function refreshDevices() {
-    const state = await fetchBridgeState()
-    setDevices(state.devices)
+    try {
+      const state = await fetchBridgeState()
+      setBridgeOnline(state.online)
+      setDevices(state.devices)
+    } catch (error) {
+      setBridgeOnline(false)
+      throw error
+    }
   }
 
   useEffect(() => {
     if (!token || !connected) { setDevices([]); return }
     let active = true
+    let inFlight = false
     const refresh = async () => {
+      if (inFlight) return
+      inFlight = true
       try {
         const state = await fetchBridgeState()
-        if (active) setDevices(state.devices)
+        if (active) { setBridgeOnline(state.online); setDevices(state.devices) }
       } catch (error) {
         if (active) {
-          setDevices([])
+          setBridgeOnline(false)
           if (error instanceof Error && error.message.includes('Pairing code is incorrect')) setMessage(error.message)
         }
-      }
+      } finally { inFlight = false }
     }
     const timer = window.setInterval(() => void refresh(), 2500)
     return () => { active = false; window.clearInterval(timer) }
@@ -87,7 +97,11 @@ export default function LiveControl() {
       const target = ['set_target', 'apply_start'].includes(type) ? { latitude: Number(lat), longitude: Number(lon), label } : payload
       const result = await sendBridgeCommand(type, deviceId, target)
       setMessage(`${result.state}: ${result.message}`)
-      await refreshDevices()
+      try { await refreshDevices() }
+      catch (error) {
+        const detail = error instanceof Error ? error.message : 'Device status could not be refreshed.'
+        setMessage(`${result.state}: ${result.message} Status refresh failed: ${detail}`)
+      }
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Could not send command.') }
     finally { setBusy(false) }
   }
@@ -97,6 +111,7 @@ export default function LiveControl() {
     setToken('')
     setTokenInput('')
     setConnected(false)
+    setBridgeOnline(false)
     setDevices([])
     setMessage('Disconnected from this PC.')
   }
@@ -106,7 +121,7 @@ export default function LiveControl() {
   return <section className="dashboard-grid" aria-label="Location control dashboard">
     <aside className="panel device-fleet" aria-labelledby="device-fleet-title">
       <div className="fleet-heading"><div><div className="panel-kicker">LOCAL CONTROL</div><h2 id="device-fleet-title">Device fleet <span>({devices.length})</span></h2><p>Controls only phones connected to this PC.</p></div>
-        {connected && <button className="subtle-button" disabled={busy} onClick={() => void command('discover')}>Discover</button>}
+        {connected && <button className="subtle-button" disabled={busy || !bridgeOnline} onClick={() => void command('discover')}>Discover</button>}
       </div>
       {!connected ? <form className="pair-form" onSubmit={pairBridge}>
         <b>Connect this PC</b>
@@ -115,27 +130,27 @@ export default function LiveControl() {
         <button className="primary-button" disabled={busy}>{busy ? 'Connecting…' : 'Connect bridge'}</button>
         <small>Allow local network access in Chrome or Edge if prompted. Keep the bridge window open.</small>
       </form> : <>
-        <div className="bridge-summary"><span className="status-dot online"/><b>Bridge online</b><button className="text-button" type="button" onClick={disconnect}>Disconnect</button></div>
-        {devices.length === 0 && <div className="empty-fleet"><b>No iPhones found</b><p>Connect and trust your iPhone by USB, then select Discover.</p></div>}
+        <div className="bridge-summary"><span className={`status-dot ${bridgeOnline ? 'online' : 'off'}`}/><b>{bridgeOnline ? 'Bridge online' : 'Bridge offline'}</b>{!bridgeOnline && <button className="text-button" type="button" disabled={busy} onClick={() => void refreshDevices().then(() => setMessage('Bridge reconnected.')).catch(error => setMessage(error instanceof Error ? error.message : 'Bridge is still offline.'))}>Reconnect</button>}<button className="text-button" type="button" onClick={disconnect}>Disconnect</button></div>
+        {devices.length === 0 && <div className="empty-fleet"><b>{bridgeOnline ? 'No iPhones found' : 'Waiting for the local bridge'}</b><p>{bridgeOnline ? 'Connect and trust your iPhone by USB, then select Discover.' : 'Start GhostGPSBridge.exe on this PC, then reconnect.'}</p></div>}
         {devices.map(device => <article className="fleet-device" key={device.id}>
           <div className="fleet-device-head"><span className="device-icon">▯</span><div><b>{device.name || 'iPhone'}</b><small>{device.model} · iOS {device.iosVersion || '—'} · {device.transport || '—'}</small></div></div>
           <div className="device-details"><div><small>CONNECTION</small><b>{device.connectionStatus} · {device.pairingStatus || 'unknown'}</b></div><div><small>LOCATION STATUS</small><b className={`simulation-${device.simulationStatus}`}>{device.simulationStatus}</b></div></div>
           {device.error && <p className="device-error">{device.error}</p>}
           <div className="fleet-actions">
-            <button className="primary-button" disabled={busy || device.connectionStatus !== 'connected'} onClick={() => void command('apply_start', device.id)}>Apply &amp; start</button>
-            <button className="stop-button" disabled={busy || device.simulationStatus === 'stopped'} onClick={() => void command('stop_restore', device.id)}>Stop &amp; restore</button>
+            <button className="primary-button" disabled={busy || !bridgeOnline || device.connectionStatus !== 'connected'} onClick={() => void command('apply_start', device.id)}>Apply &amp; start</button>
+            <button className="stop-button" disabled={busy || !bridgeOnline || device.simulationStatus === 'stopped'} onClick={() => void command('stop_restore', device.id)}>Stop &amp; restore</button>
           </div>
         </article>)}
         {connectedDevices.length > 0 && <div className="motion-panel">
           <div className="motion-title"><b>Route playback</b><small>2–50 latitude,longitude points</small></div>
           <textarea aria-label="Route waypoints" value={routeText} onChange={event => setRouteText(event.target.value)} rows={3} />
           <label className="duration-label">Duration (seconds)<input type="number" min="1" max="3600" value={routeDuration} onChange={event => setRouteDuration(event.target.value)} /></label>
-          {connectedDevices.map(device => <div className="motion-actions" key={device.id}><b>{device.name}</b><button className="primary-button" disabled={busy} onClick={() => {
+          {connectedDevices.map(device => <div className="motion-actions" key={device.id}><b>{device.name}</b><button className="primary-button" disabled={busy || !bridgeOnline} onClick={() => {
             const waypoints = routeText.trim().split(/\n+/).map(row => row.split(',').map(Number))
             if (waypoints.length < 2 || waypoints.length > 50 || waypoints.some(point => point.length !== 2 || !point.every(Number.isFinite) || point[0] < -90 || point[0] > 90 || point[1] < -180 || point[1] > 180)) { setMessage('Enter 2–50 valid latitude,longitude pairs.'); return }
             void command('play_route', device.id, { waypoints: waypoints.map(([latitude, longitude]) => ({ latitude, longitude })), durationSeconds: Number(routeDuration) })
-          }}>Play</button><button className="subtle-button" disabled={busy} onClick={() => void command('pause_route', device.id)}>Pause</button></div>)}
-          <div className="joystick-panel"><b>Step control · 10 m</b>{connectedDevices.map(device => <div className="joystick-controls" key={device.id}><small>{device.name}</small><button disabled={busy} aria-label="Move north" onClick={() => void command('joystick', device.id, { direction: 'north', stepMeters: 10 })}>↑</button><button disabled={busy} aria-label="Move west" onClick={() => void command('joystick', device.id, { direction: 'west', stepMeters: 10 })}>←</button><button disabled={busy} aria-label="Move east" onClick={() => void command('joystick', device.id, { direction: 'east', stepMeters: 10 })}>→</button><button disabled={busy} aria-label="Move south" onClick={() => void command('joystick', device.id, { direction: 'south', stepMeters: 10 })}>↓</button></div>)}</div>
+          }}>Play</button><button className="subtle-button" disabled={busy || !bridgeOnline} onClick={() => void command('pause_route', device.id)}>Pause</button></div>)}
+          <div className="joystick-panel"><b>Step control · 10 m</b>{connectedDevices.map(device => <div className="joystick-controls" key={device.id}><small>{device.name}</small><button disabled={busy || !bridgeOnline} aria-label="Move north" onClick={() => void command('joystick', device.id, { direction: 'north', stepMeters: 10 })}>↑</button><button disabled={busy || !bridgeOnline} aria-label="Move west" onClick={() => void command('joystick', device.id, { direction: 'west', stepMeters: 10 })}>←</button><button disabled={busy || !bridgeOnline} aria-label="Move east" onClick={() => void command('joystick', device.id, { direction: 'east', stepMeters: 10 })}>→</button><button disabled={busy || !bridgeOnline} aria-label="Move south" onClick={() => void command('joystick', device.id, { direction: 'south', stepMeters: 10 })}>↓</button></div>)}</div>
         </div>}
       </>}
     </aside>
