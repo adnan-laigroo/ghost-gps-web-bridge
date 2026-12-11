@@ -23,7 +23,7 @@ flowchart LR
 ## Local API
 
 - `GET /api/state` returns online state and currently discovered devices.
-- `POST /api/command` accepts only `discover`, `set_target`, `start`, `stop_restore`, `play_route`, `pause_route`, and `joystick`.
+- `POST /api/command` accepts only `discover`, `set_target`, `apply_start`, `start`, `stop_restore`, `play_route`, `pause_route`, and `joystick`.
 - The adapter validates coordinates, route lengths, durations, and joystick steps before using the existing Apple developer-simulation adapter.
 
 ## Boundaries

@@ -9,7 +9,7 @@ A hosted dashboard that controls the Windows bridge running beside each user's o
 1. On the Windows PC paired with your authorized iPhone, [download the latest bridge ZIP](https://github.com/adnan-laigroo/ghost-gps-web-bridge/releases/latest/download/GhostGPSBridge-Windows-x64.zip). The public release download does not require a GitHub account.
 2. Extract the full ZIP and run `GhostGPSBridge.exe`. Keep its console window open. It discovers connected iPhones and prints a random pairing code.
 3. On that same PC, open the [Ghost GPS dashboard](https://adnan-laigroo.github.io/ghost-gps-web-bridge/) in a current Chrome or Edge browser. Paste the pairing code and click **Connect this PC**. Approve the browser's local or loopback network permission when prompted.
-4. Choose **Discover iPhones**, select a phone, choose a target, then apply/start. Use **Stop & restore** when finished.
+4. Choose **Discover**, select a target on the map, then choose **Apply & start** beside the iPhone. Use **Stop & restore** when finished.
 
 Each tester repeats these steps on their own computer. The bridge listens only on `127.0.0.1`, so another computer on the Wi-Fi cannot connect to it. The pairing code is generated each time the bridge starts; close the browser session or use **Disconnect** before sharing that PC.
 

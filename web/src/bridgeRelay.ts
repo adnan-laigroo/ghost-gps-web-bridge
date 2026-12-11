@@ -1,4 +1,4 @@
-export type BridgeCommandType = 'discover' | 'set_target' | 'start' | 'stop_restore' | 'play_route' | 'pause_route' | 'joystick'
+export type BridgeCommandType = 'discover' | 'set_target' | 'apply_start' | 'start' | 'stop_restore' | 'play_route' | 'pause_route' | 'joystick'
 export type BridgeDevice = {
   id: string
   name: string
@@ -36,7 +36,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     response = await fetch(`${bridgeUrl}${path}`, {
       ...init,
       headers: { 'Content-Type': 'application/json', 'X-Bridge-Token': token, ...init.headers },
-      signal: AbortSignal.timeout(12_000),
+      signal: AbortSignal.timeout(init.method === 'POST' ? 120_000 : 12_000),
       ...({ targetAddressSpace: 'loopback' } as RequestInit),
     })
   } catch {

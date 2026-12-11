@@ -9,7 +9,7 @@ function App() {
     <header className="topbar">
       <a className="brand" href="#top" aria-label="Ghost GPS home"><span className="brand-mark" aria-hidden="true">G</span><span className="brand-copy"><strong>Ghost<span>GPS</span></strong><small>TEST CONTROL</small></span></a>
       <nav className="main-nav" aria-label="Main navigation"><a href="#controls">Controls</a><a href="#setup">Windows bridge</a><a href={`${repo}/blob/main/bridge/README.md`} target="_blank" rel="noreferrer">Help ↗</a></nav>
-      <a className="account-button" href="#live-control-title">Connect this PC <span aria-hidden="true">↓</span></a>
+      <a className="account-button" href="#device-fleet-title">Connect this PC <span aria-hidden="true">↓</span></a>
     </header>
 
     <main id="top" className="page-content">

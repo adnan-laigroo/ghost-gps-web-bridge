@@ -68,7 +68,7 @@ if __name__ == "__main__" and sys.argv[1:2] == ["--pmd-location-cli"]:
 
 from physical_device_manager import PhysicalDeviceManager
 
-ALLOWED = {"discover", "set_target", "start", "stop_restore", "play_route", "pause_route", "joystick"}
+ALLOWED = {"discover", "set_target", "apply_start", "start", "stop_restore", "play_route", "pause_route", "joystick"}
 
 ALLOWED_ORIGINS = {
     "https://adnan-laigroo.github.io",
@@ -141,9 +141,15 @@ def execute_command(command: dict):
         elif kind == "set_target":
             stop_route(device_id)
             manager.set_location(device_id, payload.get("latitude"), payload.get("longitude"), payload.get("label"))
+        elif kind == "apply_start":
+            stop_route(device_id)
+            manager.set_location(device_id, payload.get("latitude"), payload.get("longitude"), payload.get("label"))
+            device = manager.set_session(device_id, True)
+            return {"state": device.get("simulation_status", "starting"), "message": "Target applied; location simulation is starting."}
         elif kind == "start":
             stop_route(device_id)
-            manager.set_session(device_id, True)
+            device = manager.set_session(device_id, True)
+            return {"state": device.get("simulation_status", "starting"), "message": "Location simulation is starting."}
         elif kind == "stop_restore":
             stop_route(device_id)
             manager.set_session(device_id, False)
