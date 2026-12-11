@@ -2,7 +2,7 @@ import LiveControl from './LiveControl'
 import { useAuth } from './auth'
 
 const repo = 'https://github.com/adnan-laigroo/ghost-gps-web-bridge'
-const currentBridgeDownload = `${repo}/actions/runs/48016832318/artifacts/16146894842`
+const currentBridgeDownload = `${repo}/releases/latest/download/GhostGPSBridge-Windows-x64.zip`
 const bridgeBuilds = `${repo}/actions/workflows/build-windows-bridge.yml`
 
 function App() {
@@ -23,10 +23,10 @@ function App() {
       <div id="controls"><LiveControl /></div>
 
       <section id="setup" className="setup-card" aria-labelledby="setup-title">
-        <div className="setup-heading"><div><div className="panel-kicker">GETTING STARTED</div><h2 id="setup-title">Connect your Windows PC</h2><p>The bridge runs on the same PC that is paired with your iPhone. Keep it open while sending commands.</p></div><a className="primary-button" href={currentBridgeDownload} target="_blank" rel="noreferrer">Download Windows bridge ZIP · 84 MB <span aria-hidden="true">↗</span></a></div>
+        <div className="setup-heading"><div><div className="panel-kicker">GETTING STARTED</div><h2 id="setup-title">Connect your Windows PC</h2><p>The bridge runs on the same PC that is paired with your iPhone. Keep it open while sending commands.</p></div><a className="primary-button" href={currentBridgeDownload} target="_blank" rel="noreferrer">Download Windows bridge ZIP <span aria-hidden="true">↗</span></a></div>
         <ol className="setup-steps">
           <li><span>1</span><div><b>Prepare Firebase</b><p>Complete the one-time account and database setup in the guide.</p><a href={`${repo}/blob/main/cloud/README.md`} target="_blank" rel="noreferrer">Firebase setup ↗</a></div></li>
-          <li><span>2</span><div><b>Download and start the bridge</b><p>Download the current successful Windows build, extract the full ZIP, then run <code>GhostGPSBridge.exe</code>. GitHub may ask you to sign in before downloading.</p><a href={currentBridgeDownload} target="_blank" rel="noreferrer">Download current ZIP ↗</a><br /><a href={bridgeBuilds} target="_blank" rel="noreferrer">Build history and newer versions ↗</a></div></li>
+          <li><span>2</span><div><b>Download and start the bridge</b><p>Download the latest public release, extract the full ZIP, then run <code>GhostGPSBridge.exe</code>. The direct release download is public and does not require a GitHub login.</p><a href={currentBridgeDownload} target="_blank" rel="noreferrer">Download latest ZIP ↗</a><br /><a href={`${repo}/releases`} target="_blank" rel="noreferrer">Release notes and older versions ↗</a><br /><a href={bridgeBuilds} target="_blank" rel="noreferrer">Build log ↗</a></div></li>
           <li><span>3</span><div><b>Connect and discover iPhones</b><p>Trust and pair each test iPhone with the PC. Sign into the bridge using the same account as this dashboard.</p><a href={`${repo}/blob/main/bridge/README.md`} target="_blank" rel="noreferrer">Full bridge guide ↗</a></div></li>
         </ol>
       </section>

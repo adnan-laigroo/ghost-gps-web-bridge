@@ -14,6 +14,8 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,3 +36,39 @@ jobs:
           name: GhostGPSBridge-Windows-x64
           path: dist/GhostGPSBridge/
           if-no-files-found: error
+      - name: Package public download
+        run: Compress-Archive -Path .\dist\GhostGPSBridge\* -DestinationPath .\GhostGPSBridge-Windows-x64.zip -CompressionLevel Optimal
+      - name: Upload release package for publisher
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-bridge-release-package
+          path: GhostGPSBridge-Windows-x64.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: publish-windows-bridge-release
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Download release package
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-bridge-release-package
+          path: release
+      - name: Publish public pilot release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: windows-bridge-v0.1.${{ github.run_number }}
+          name: Windows Bridge Pilot v0.1.${{ github.run_number }}
+          make_latest: true
+          prerelease: false
+          files: release/GhostGPSBridge-Windows-x64.zip
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
