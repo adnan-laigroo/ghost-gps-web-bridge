@@ -1,21 +1,29 @@
-# Windows bridge
+# Windows local bridge
 
-This source adapter receives short-lived commands from the Firebase Realtime Database and executes only `discover`, `set_target`, `start`, and `stop_restore` through the existing `pymobiledevice3` developer-location manager. It runs on the PC that is paired with the iPhones. The user must keep it running while controlling devices.
+The bridge runs on the Windows PC paired with the authorized iPhone. It starts a loopback-only HTTP API at `127.0.0.1:8765`, prints a fresh random pairing code, and accepts commands from the Ghost GPS dashboard running in a browser on the same PC. It does not require Firebase, email, password, or an internet connection for control after the dashboard has loaded.
 
-The bridge uses Firebase Email/Password Authentication. It stores the refresh token in the Windows credential vault through Python `keyring`; it does not write the password to a config file. Set `FIREBASE_API_KEY` and `FIREBASE_DATABASE_URL` from a Firebase Web App configuration, then start `bridge.py`. Do not pass a password through a shared `.env` file.
+## Downloaded Windows app
 
-## Source run on Windows
+1. Download and extract the [latest Windows x64 bridge ZIP](https://github.com/adnan-laigroo/ghost-gps-web-bridge/releases/latest/download/GhostGPSBridge-Windows-x64.zip).
+2. Run `GhostGPSBridge.exe` and keep the console window open.
+3. Copy the pairing code from the console.
+4. Open the hosted dashboard on that same PC in current Chrome or Edge, paste the code, and select **Connect this PC**. Approve local/loopback access if the browser asks.
+5. Use **Discover iPhones** to list phones trusted and paired with this PC.
 
-1. Install Python 3.11 and Apple's device service. Pair and trust each iPhone over USB and enable Developer Mode.
-2. From this folder, create a virtual environment and install `requirements.txt`.
-3. Set `FIREBASE_API_KEY` and `FIREBASE_DATABASE_URL` in the process environment. Set `GHOSTGPS_EMAIL` or enter the email when prompted.
-4. Run `python bridge.py`; enter the Firebase password at the secure prompt on first run.
-5. Keep the bridge process open. On Ctrl+C it calls the existing manager's shutdown/restore for connected sessions.
+The code changes every time the bridge starts. Anyone with the code and access to the same PC's browser can control connected devices until the bridge exits. Do not share it.
 
-## Important current limits
+## Run from source on Windows
 
-- [Download the latest Windows x64 bridge ZIP](https://github.com/adnan-laigroo/ghost-gps-web-bridge/releases/latest/download/GhostGPSBridge-Windows-x64.zip). This public release link does not require a GitHub sign-in. See [release notes and older versions](https://github.com/adnan-laigroo/ghost-gps-web-bridge/releases) or the [Build Windows bridge workflow](https://github.com/adnan-laigroo/ghost-gps-web-bridge/actions/workflows/build-windows-bridge.yml). Extract the ZIP and run `GhostGPSBridge.exe` from its folder. This is an unsigned pilot executable; Windows SmartScreen may show a publisher warning.
-- A Firebase project, Email/Password Auth, Realtime Database, and deployed `cloud/database.rules.json` are prerequisites.
-- The controller and bridge currently share one Firebase user identity. Give that account only to trusted testers; separate bridge claims/roles require a trusted token issuer before a wider release.
-- Firebase identity and location simulation require internet; iPhone-to-PC control still uses USB or paired local Wi-Fi.
-- Apple developer location simulation is for authorized testing. It does not permanently spoof physical GPS, and third-party apps can detect or ignore it.
+1. Install Python 3.11 and trust/pair the iPhone over USB. Enable Developer Mode.
+2. From this directory, create a virtual environment and install `requirements.txt`.
+3. Run `python bridge.py`. The console displays the one-run pairing code.
+4. Open the hosted dashboard in current Chrome or Edge on that computer, enter the code, and grant local access if requested.
+5. Press Ctrl+C to stop; the bridge attempts to restore connected devices before exiting.
+
+## Network and security
+
+- The HTTP listener binds only to `127.0.0.1`; it is not exposed to the LAN or internet.
+- CORS accepts only the hosted dashboard origin and local Vite development origins. Commands also require the random `X-Bridge-Token` header.
+- Keep the bridge running during use. The local API is intentionally reachable only from a browser on that same PC.
+- Chrome/Edge can require an explicit Local Network or Loopback Network permission for HTTPS sites that call local software. Safari may block HTTPS-to-HTTP localhost requests; Chrome or Edge is the supported pilot browser.
+- The bridge does not provide permanent or system-wide GPS spoofing. It invokes Apple's developer location simulation for authorized testing, and some apps may ignore it.

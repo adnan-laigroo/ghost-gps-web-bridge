@@ -1,8 +1,7 @@
-import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
-import { useAuth } from './auth'
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 const LocationPicker = lazy(() => import('./LocationPicker'))
 
-import { sendBridgeCommand, watchBridge, watchCommandResult, type BridgeDevice, type BridgeCommandType } from './bridgeRelay'
+import { fetchBridgeState, getBridgeToken, saveBridgeToken, sendBridgeCommand, type BridgeDevice, type BridgeCommandType } from './bridgeRelay'
 
 type BridgeState = { id: string; online: boolean; devices: BridgeDevice[] }
 type Favorite = { label: string; latitude: number; longitude: number }
@@ -15,11 +14,9 @@ const commonLocations: Favorite[] = [
 ]
 
 export default function LiveControl() {
-  const { user, ready, configured, signIn, signUp, resetPassword } = useAuth()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [newAccount, setNewAccount] = useState(false)
-  const [resetMode, setResetMode] = useState(false)
+  const [token, setToken] = useState(() => getBridgeToken())
+  const [tokenInput, setTokenInput] = useState(() => getBridgeToken())
+  const [connected, setConnected] = useState(false)
   const [bridge, setBridge] = useState<BridgeState | null>(null)
   const [lat, setLat] = useState('51.5072')
   const [lon, setLon] = useState('-0.1276')
@@ -35,80 +32,67 @@ export default function LiveControl() {
   })
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const commandTimer = useRef<number | null>(null)
-  const commandUnsubscribe = useRef<(() => void) | null>(null)
-
   useEffect(() => {
-    if (!user) { setBridge(null); return }
-    return watchBridge(user, value => {
-      const entries = Object.entries(value as Record<string, any>)
-      const live = entries.find(([, candidate]) => candidate?.presence?.online === true && Date.now() - Number(candidate?.presence?.lastSeen ?? 0) < 90_000)
-      const [id, data] = live ?? entries[0] ?? []
-      setBridge(id ? { id, online: data?.presence?.online === true && Date.now() - Number(data?.presence?.lastSeen ?? 0) < 90_000, devices: Object.values(data?.devices ?? {}) as BridgeDevice[] } : null)
-    }, error => setMessage(`Bridge status error: ${error.message}`))
-  }, [user])
-
-  useEffect(() => () => {
-    if (commandTimer.current !== null) window.clearTimeout(commandTimer.current)
-    commandUnsubscribe.current?.()
-    commandTimer.current = null
-    commandUnsubscribe.current = null
-  }, [user])
+    if (!token || !connected) { setBridge(null); return }
+    let active = true
+    const refresh = async () => {
+      try {
+        const state = await fetchBridgeState()
+        if (active) setBridge({ id: 'local', online: state.online, devices: state.devices })
+      } catch (error) {
+        if (active) {
+          setBridge({ id: 'local', online: false, devices: [] })
+          if (error instanceof Error && error.message.includes('Pairing code is incorrect')) setMessage(error.message)
+        }
+      }
+    }
+    void refresh()
+    const timer = window.setInterval(() => void refresh(), 2500)
+    return () => { active = false; window.clearInterval(timer) }
+  }, [token, connected])
 
   useEffect(() => {
     try { localStorage.setItem(favoriteStorageKey, JSON.stringify(favorites.slice(0, 12))) }
     catch { /* Favorites remain usable for this session if storage is disabled. */ }
   }, [favorites])
 
-  async function authenticate(event: FormEvent) {
-    event.preventDefault(); setBusy(true); setMessage('')
+  async function pairBridge(event: FormEvent) {
+    event.preventDefault()
+    const value = tokenInput.trim()
+    if (!value) { setMessage('Enter the pairing code shown in the Windows bridge window.'); return }
+    saveBridgeToken(value)
+    setToken(value)
+    setBusy(true)
+    setMessage('Requesting local connection… allow the browser permission if it asks.')
     try {
-      if (resetMode) { await resetPassword(email); setMessage('If that account exists, a password reset email has been sent.'); setResetMode(false) }
-      else { await (newAccount ? signUp(email, password) : signIn(email, password)); setPassword('') }
-    }
-    catch (error) { setMessage(error instanceof Error ? error.message : 'Sign-in failed.') }
-    finally { setBusy(false) }
+      const state = await fetchBridgeState()
+      setBridge({ id: 'local', online: state.online, devices: state.devices })
+      setConnected(true)
+      setMessage('Connected to the bridge on this PC.')
+    } catch (error) {
+      setConnected(false)
+      setMessage(error instanceof Error ? error.message : 'Could not connect to the bridge.')
+    } finally { setBusy(false) }
   }
 
   async function command(type: BridgeCommandType, deviceId?: string, payload: Record<string, unknown> = {}) {
-    if (!user || !bridge?.online) { setMessage('Start the Windows bridge and sign in to the same account first.'); return }
+    if (!bridge?.online) { setMessage('Start the Windows bridge on this PC and pair it first.'); return }
     if (type === 'set_target' && (!Number.isFinite(Number(lat)) || Number(lat) < -90 || Number(lat) > 90 || !Number.isFinite(Number(lon)) || Number(lon) < -180 || Number(lon) > 180)) { setMessage('Enter valid latitude and longitude values.'); return }
-    if (commandTimer.current !== null) window.clearTimeout(commandTimer.current)
-    commandUnsubscribe.current?.()
     setBusy(true); setMessage('Sending command…')
     try {
-      const commandId = await sendBridgeCommand(user, bridge.id, type, deviceId, type === 'set_target' ? { latitude: Number(lat), longitude: Number(lon), label } : payload)
-      const stop = watchCommandResult(user, bridge.id, commandId, result => {
-        if (!result) return
-        const value = result as { state?: string; message?: string }
-        setMessage(`${value.state ?? 'updated'}${value.message ? `: ${value.message}` : ''}`)
-        if (['completed', 'failed', 'expired'].includes(value.state ?? '')) {
-          stop()
-          commandUnsubscribe.current = null
-          if (commandTimer.current !== null) window.clearTimeout(commandTimer.current)
-          commandTimer.current = null
-          setBusy(false)
-        }
-      })
-      commandUnsubscribe.current?.()
-      commandUnsubscribe.current = stop
-      commandTimer.current = window.setTimeout(() => {
-        stop()
-        commandUnsubscribe.current = null
-        commandTimer.current = null
-        setBusy(false)
-        setMessage(current => current === 'Sending command…' ? 'No bridge acknowledgement arrived before timeout. Check that the bridge is online, then retry.' : current)
-      }, 65_000)
-    } catch (error) { setBusy(false); setMessage(error instanceof Error ? error.message : 'Could not send command.') }
+      const result = await sendBridgeCommand(type, deviceId, type === 'set_target' ? { latitude: Number(lat), longitude: Number(lon), label } : payload)
+      setMessage(`${result.state}: ${result.message}`)
+      const state = await fetchBridgeState()
+      setBridge({ id: 'local', online: state.online, devices: state.devices })
+    } catch (error) { setMessage(error instanceof Error ? error.message : 'Could not send command.') }
+    finally { setBusy(false) }
   }
 
   return <section className="panel live-control-panel" aria-labelledby="live-control-title">
-    <div className="live-head"><div><div className="panel-kicker">LIVE BRIDGE CONTROL <span className="coming-soon">AUTHENTICATED</span></div><h2 id="live-control-title">Control connected iPhones</h2><p>Commands go only to your signed-in bridge. Stop &amp; restore needs the bridge online and the iPhone connected.</p></div></div>
-    {!configured ? <div className="live-info"><b>Dashboard connection is not configured.</b><span>The site cannot sign in or reach a bridge until its Firebase web app and Realtime Database are configured.</span><a className="text-button" href="https://github.com/adnan-laigroo/ghost-gps-web-bridge/blob/main/cloud/README.md" target="_blank" rel="noreferrer">Open Firebase setup steps ↗</a></div>
-      : !ready ? <div className="live-info"><b>Checking your sign-in…</b><span>Your saved account session is being verified.</span></div>
-      : !user ? <form className="auth-form" onSubmit={authenticate}><label>Email<input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} /></label>{!resetMode && <label>Password<input type="password" autoComplete={newAccount ? 'new-password' : 'current-password'} minLength={6} required value={password} onChange={event => setPassword(event.target.value)} /></label>}<button className="primary-button" disabled={busy}>{busy ? 'Please wait…' : resetMode ? 'Send reset email' : newAccount ? 'Create account' : 'Sign in'}</button><button type="button" className="text-button" onClick={() => { setResetMode(value => !value); setNewAccount(false); setMessage('') }}>{resetMode ? 'Back to sign in' : 'Forgot password?'}</button>{!resetMode && <button type="button" className="text-button" onClick={() => { setNewAccount(value => !value); setMessage('') }}>{newAccount ? 'Already have an account? Sign in' : 'Create an account'}</button>}</form>
-      : <>
-        <div className="live-status"><span className={`status-dot ${bridge?.online ? 'online' : 'off'}`} /><b>{bridge?.online ? 'Bridge online' : 'Waiting for bridge'}</b><span>{bridge?.devices.length ?? 0} devices reported</span><button className="subtle-button" disabled={busy || !bridge?.online} onClick={() => void command('discover')}>Discover iPhones</button></div>
+    <div className="live-head"><div><div className="panel-kicker">LOCAL BRIDGE CONTROL <span className="coming-soon">THIS PC ONLY</span></div><h2 id="live-control-title">Control connected iPhones</h2><p>The dashboard connects directly to the Windows bridge on this computer. No account or cloud relay is used.</p></div></div>
+    {!connected ? <form className="pair-form" onSubmit={pairBridge}><label>One-time pairing code<input autoComplete="off" spellCheck={false} required value={tokenInput} onChange={event => setTokenInput(event.target.value)} placeholder="Copy from the Windows bridge window" /></label><button className="primary-button" disabled={busy}>{busy ? 'Connecting…' : 'Connect this PC'}</button><small>Start GhostGPSBridge.exe on the PC connected to your iPhone, enter the code shown in its window, then allow local network access if your browser asks.</small></form> : <>
+        <div className="live-status"><span className={`status-dot ${bridge?.online ? 'online' : 'off'}`} /><b>{bridge?.online ? 'Bridge online on this PC' : 'Bridge not reachable'}</b><span>{bridge?.devices.length ?? 0} devices reported</span><button className="subtle-button" disabled={busy || !bridge?.online} onClick={() => void command('discover')}>Discover iPhones</button><button className="text-button" type="button" onClick={() => { saveBridgeToken(''); setToken(''); setTokenInput(''); setConnected(false); setBridge(null); setMessage('Disconnected from this PC.') }}>Disconnect</button></div>
+        {!bridge?.online && <p className="live-error">Keep the Windows bridge running on this computer. If it is running, check that the browser allowed access to the local bridge.</p>}
         <div className="live-target"><label>Latitude<input inputMode="decimal" value={lat} onChange={event => setLat(event.target.value)} /></label><label>Longitude<input inputMode="decimal" value={lon} onChange={event => setLon(event.target.value)} /></label><label>Label<input value={label} onChange={event => setLabel(event.target.value)} /></label></div>
         <Suspense fallback={<div className="location-map map-loading" role="status">Loading map…</div>}><LocationPicker latitude={Number.isFinite(Number(lat)) && Number(lat) >= -90 && Number(lat) <= 90 ? Number(lat) : 0} longitude={Number.isFinite(Number(lon)) && Number(lon) >= -180 && Number(lon) <= 180 ? Number(lon) : 0} onSelect={(latitude, longitude, name) => { setLat(latitude.toFixed(6)); setLon(longitude.toFixed(6)); if (name) setLabel(name) }} /></Suspense>
         <div className="location-presets"><span>QUICK LOCATIONS</span>{commonLocations.map(place => <button key={place.label} type="button" className="preset-chip" onClick={() => { setLat(place.latitude.toFixed(6)); setLon(place.longitude.toFixed(6)); setLabel(place.label) }}>{place.label}</button>)}<button type="button" className="preset-chip save-favorite" disabled={favorites.some(item => item.latitude === Number(lat) && item.longitude === Number(lon)) || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lon))} onClick={() => setFavorites(current => [...current, { label: label.trim() || `${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}`, latitude: Number(lat), longitude: Number(lon) }].slice(-12))}>Save current</button>{favorites.map((place, index) => <span className="favorite-item" key={`${place.label}-${index}`}><button type="button" className="preset-chip" title={`${place.latitude}, ${place.longitude}`} onClick={() => { setLat(place.latitude.toFixed(6)); setLon(place.longitude.toFixed(6)); setLabel(place.label) }}>{place.label}</button><button type="button" className="remove-favorite" aria-label={`Remove ${place.label}`} onClick={() => setFavorites(current => current.filter((_, itemIndex) => itemIndex !== index))}>×</button></span>)}</div>

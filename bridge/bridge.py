@@ -1,22 +1,23 @@
-"""Ghost GPS local bridge: authenticated Firebase inbox to iOS dev-service adapter.
+"""Ghost GPS local bridge: loopback-only browser API to iOS dev-service adapter.
 
 This bridge controls only devices visible to this PC through the existing
 pymobiledevice3 developer-simulation adapter. It is not a system GPS override.
 """
 from __future__ import annotations
 
-import getpass
 import json
 import math
 import os
+import secrets
 import sys
 import threading
 import time
 import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlparse
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--bundle-smoke-check"]:
-    import keyring  # noqa: F401
     import pykdebugparser  # noqa: F401
     import pytun_pmd3  # noqa: F401
     print("Windows bridge runtime loaded")
@@ -65,104 +66,15 @@ if __name__ == "__main__" and sys.argv[1:2] == ["--pmd-location-cli"]:
     from pymobiledevice3.__main__ import main as pmd_main
     raise SystemExit(pmd_main())
 
-import keyring
-import requests
-
 from physical_device_manager import PhysicalDeviceManager
 
-AUTH_BASE = "https://identitytoolkit.googleapis.com/v1"
-SECURE_TOKEN = "https://securetoken.googleapis.com/v1/token"
 ALLOWED = {"discover", "set_target", "start", "stop_restore", "play_route", "pause_route", "joystick"}
-COMMAND_TTL_MS = 60_000
 
-
-class FirebaseBridge:
-    def __init__(self, api_key: str, database_url: str, email: str, password: str | None = None):
-        self.api_key = api_key
-        self.database_url = database_url.rstrip("/")
-        self.email = email.strip().lower()
-        self.uid = ""
-        self.id_token = ""
-        self.refresh_token = keyring.get_password("GhostGPSBridge", f"refresh:{self.email}")
-        if not self.refresh_token:
-            if not password:
-                password = getpass.getpass("Firebase password (stored in Windows Credential Manager): ")
-            response = requests.post(
-                f"{AUTH_BASE}/accounts:signInWithPassword",
-                params={"key": api_key},
-                json={"email": self.email, "password": password, "returnSecureToken": True},
-                timeout=20,
-            )
-            response.raise_for_status()
-            auth = response.json()
-            self.uid = auth["localId"]
-            self.refresh_token = auth["refreshToken"]
-            keyring.set_password("GhostGPSBridge", f"refresh:{self.email}", self.refresh_token)
-            self.id_token = auth["idToken"]
-        else:
-            self._refresh()
-
-    def _refresh(self):
-        response = requests.post(SECURE_TOKEN, params={"key": self.api_key},
-                                 data={"grant_type": "refresh_token", "refresh_token": self.refresh_token}, timeout=20)
-        response.raise_for_status()
-        auth = response.json()
-        self.id_token = auth["id_token"]
-        self.refresh_token = auth["refresh_token"]
-        self.uid = auth["user_id"]
-        keyring.set_password("GhostGPSBridge", f"refresh:{self.email}", self.refresh_token)
-
-    def url(self, relative: str) -> str:
-        return f"{self.database_url}/users/{self.uid}/bridges/{bridge_id()}/{relative}.json"
-
-    def request(self, method: str, relative: str, data=None, timeout=15):
-        response = requests.request(method, self.url(relative), params={"auth": self.id_token}, json=data, timeout=timeout)
-        if response.status_code == 401:
-            self._refresh()
-            response = requests.request(method, self.url(relative), params={"auth": self.id_token}, json=data, timeout=timeout)
-        response.raise_for_status()
-        return response.json() if response.content else None
-
-    def listen(self):
-        url = self.url("commands")
-        with requests.get(url, params={"auth": self.id_token}, headers={"Accept": "text/event-stream"},
-                          stream=True, timeout=(20, None)) as response:
-            if response.status_code == 401:
-                self._refresh()
-                return
-            response.raise_for_status()
-            event = ""
-            data = []
-            for line in response.iter_lines(decode_unicode=True):
-                if line is None:
-                    continue
-                if line == "":
-                    if event in {"put", "patch"} and data:
-                        try:
-                            payload = json.loads("\n".join(data))
-                            commands = payload.get("data") or {}
-                            if isinstance(commands, dict):
-                                for command_id, command in commands.items():
-                                    if isinstance(command, dict):
-                                        handle_command(self, command_id, command)
-                        except (ValueError, TypeError):
-                            pass
-                    event, data = "", []
-                elif line.startswith("event:"):
-                    event = line[6:].strip()
-                elif line.startswith("data:"):
-                    data.append(line[5:].strip())
-                if event == "keep-alive":
-                    self.request("PATCH", "presence", {"online": True, "lastSeen": int(time.time() * 1000)})
-
-
-def bridge_id() -> str:
-    root = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "GhostGPSBridge"
-    root.mkdir(parents=True, exist_ok=True)
-    path = root / "bridge-id"
-    if not path.exists():
-        path.write_text(str(uuid.uuid4()), encoding="utf-8")
-    return path.read_text(encoding="utf-8").strip()
+ALLOWED_ORIGINS = {
+    "https://adnan-laigroo.github.io",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+}
 
 
 def alias_file() -> Path:
@@ -192,56 +104,129 @@ def alias_for(udid: str) -> str:
 
 
 manager = PhysicalDeviceManager()
-client: FirebaseBridge | None = None
+command_lock = threading.RLock()
+bridge_token = ""
 
 
-def handle_command(firebase: FirebaseBridge, command_id: str, command: dict):
-    now = int(time.time() * 1000)
+def local_devices():
+    rows = []
+    for device in manager.list_devices():
+        actual_id = str(device.get("id", ""))
+        safe_id = alias_for(actual_id) if actual_id else ""
+        if safe_id:
+            rows.append({
+                "id": safe_id, "name": str(device.get("name", "iPhone"))[:80],
+                "model": str(device.get("model", "iPhone"))[:80], "iosVersion": str(device.get("ios_version", ""))[:24],
+                "transport": str(device.get("transport", ""))[:24], "connectionStatus": device.get("connection_status", "disconnected"),
+                "pairingStatus": device.get("pairing_status", "unknown"), "simulationStatus": device.get("simulation_status", "stopped"),
+                "latitude": device.get("latitude"), "longitude": device.get("longitude"),
+                "locationLabel": str(device.get("location_label", ""))[:80], "error": str(device.get("error") or "")[:240],
+                "lastSeen": int(time.time() * 1000),
+            })
+    return rows
+
+
+def execute_command(command: dict):
     kind = command.get("type")
     device_alias = command.get("deviceId")
     device_id = next((udid for udid, alias in aliases.items() if alias == device_alias), None)
     payload = command.get("payload") if isinstance(command.get("payload"), dict) else {}
-    if command_id != command.get("commandId") or kind not in ALLOWED:
-        result(firebase, command_id, "failed", "Invalid command envelope.")
-        return
-    if not isinstance(command.get("expiresAt"), (int, float)) or command["expiresAt"] < now or command["expiresAt"] > now + COMMAND_TTL_MS + 15_000:
-        result(firebase, command_id, "expired", "Command expired or had an invalid expiry.")
-        firebase.request("DELETE", f"commands/{command_id}")
-        return
-    try:
-        result(firebase, command_id, "running", "Accepted by the local bridge.")
+    if kind not in ALLOWED:
+        raise ValueError("Unsupported bridge command.")
+    with command_lock:
         if kind == "discover":
-            devices = manager.discover()
-            publish_devices(firebase, devices)
+            manager.discover()
         elif not device_id:
-            raise ValueError("Unknown device alias. Discover the fleet again.")
+            raise ValueError("Unknown device. Discover the iPhones again.")
         elif kind == "set_target":
             stop_route(device_id)
             manager.set_location(device_id, payload.get("latitude"), payload.get("longitude"), payload.get("label"))
-            publish_devices(firebase, manager.list_devices())
         elif kind == "start":
             stop_route(device_id)
             manager.set_session(device_id, True)
-            publish_devices(firebase, manager.list_devices())
         elif kind == "stop_restore":
             stop_route(device_id)
             manager.set_session(device_id, False)
-            publish_devices(firebase, manager.list_devices())
         elif kind == "play_route":
             start_route(device_id, payload)
         elif kind == "pause_route":
             stop_route(device_id)
         elif kind == "joystick":
             move_joystick(device_id, payload)
-            publish_devices(firebase, manager.list_devices())
-        result(firebase, command_id, "completed", "Command completed by the local device adapter.")
-    except Exception as exc:
-        result(firebase, command_id, "failed", str(exc)[:240])
-    finally:
+    return {"state": "completed", "message": "Command completed by the local device adapter."}
+
+
+class LocalBridgeHandler(BaseHTTPRequestHandler):
+    server_version = "GhostGPSBridge/0.2"
+
+    def _origin_ok(self):
+        return self.headers.get("Origin", "") in ALLOWED_ORIGINS
+
+    def _send(self, status: int, value: dict):
+        body = json.dumps(value).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        if self._origin_ok():
+            self.send_header("Access-Control-Allow-Origin", self.headers["Origin"])
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Bridge-Token")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        if not self._origin_ok():
+            self._send(403, {"error": "This website is not allowed to connect to the local bridge."})
+            return
+        self._send(200, {})
+
+    def _authorized(self):
+        if not self._origin_ok():
+            self._send(403, {"error": "This website is not allowed to connect to the local bridge."})
+            return False
+        if not secrets.compare_digest(self.headers.get("X-Bridge-Token", ""), bridge_token):
+            self._send(401, {"error": "Pairing code is incorrect. Check the Windows bridge window."})
+            return False
+        return True
+
+    def do_GET(self):
+        if urlparse(self.path).path != "/api/state":
+            self._send(404, {"error": "Not found."})
+        elif self._authorized():
+            self._send(200, {"online": True, "devices": local_devices()})
+
+    def do_POST(self):
+        if urlparse(self.path).path != "/api/command":
+            self._send(404, {"error": "Not found."})
+            return
+        if not self._authorized():
+            return
         try:
-            firebase.request("DELETE", f"commands/{command_id}")
-        except requests.RequestException as exc:
-            print(f"Could not acknowledge/delete {command_id}: {exc}", file=sys.stderr)
+            length = int(self.headers.get("Content-Length", "0"))
+            if length < 1 or length > 32_000:
+                raise ValueError("Invalid command size.")
+            command = json.loads(self.rfile.read(length))
+            if not isinstance(command, dict):
+                raise ValueError("Invalid command payload.")
+            result = execute_command(command)
+            self._send(200, result)
+        except (ValueError, TypeError, json.JSONDecodeError) as exc:
+            self._send(400, {"error": str(exc)[:240]})
+        except Exception as exc:
+            self._send(500, {"error": str(exc)[:240] or "The bridge command failed."})
+
+    def log_message(self, format, *args):
+        print("Local API: " + format % args)
+
+
+def start_local_server():
+    server = ThreadingHTTPServer(("127.0.0.1", 8765), LocalBridgeHandler)
+    server.daemon_threads = True
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server
 
 
 def stop_route(udid: str):
@@ -327,56 +312,32 @@ def move_joystick(udid: str, payload: dict):
     manager.set_location(udid, lat, lon, "Joystick")
 
 
-def result(firebase: FirebaseBridge, command_id: str, state: str, message: str):
-    firebase.request("PUT", f"results/{command_id}", {"state": state, "message": message[:240], "updatedAt": int(time.time() * 1000)})
-
-
-def publish_devices(firebase: FirebaseBridge, devices: list[dict]):
-    rows = {}
-    for device in devices:
-        actual_id = str(device.get("id", ""))
-        safe_id = alias_for(actual_id) if actual_id else ""
-        if safe_id:
-            rows[safe_id] = {
-                "id": safe_id, "name": str(device.get("name", "iPhone"))[:80],
-                "model": str(device.get("model", "iPhone"))[:80], "iosVersion": str(device.get("ios_version", ""))[:24],
-                "transport": str(device.get("transport", ""))[:24], "connectionStatus": device.get("connection_status", "disconnected"),
-                "pairingStatus": device.get("pairing_status", "unknown"), "simulationStatus": device.get("simulation_status", "stopped"),
-                "latitude": device.get("latitude"), "longitude": device.get("longitude"),
-                "locationLabel": str(device.get("location_label", ""))[:80], "error": str(device.get("error") or "")[:240],
-                "lastSeen": int(time.time() * 1000),
-            }
-    firebase.request("PUT", "devices", rows)
-
-
 def main():
-    global client
-    api_key = os.environ.get("FIREBASE_API_KEY")
-    database_url = os.environ.get("FIREBASE_DATABASE_URL")
-    email = os.environ.get("GHOSTGPS_EMAIL") or input("Firebase account email: ").strip()
-    if not api_key or not database_url:
-        raise SystemExit("Set FIREBASE_API_KEY and FIREBASE_DATABASE_URL from your Firebase project first.")
-    client = FirebaseBridge(api_key, database_url, email, os.environ.get("GHOSTGPS_PASSWORD"))
-    print("Ghost GPS bridge connected. Keep this program running. Press Ctrl+C to stop and restore devices.")
+    global bridge_token
+    bridge_token = secrets.token_urlsafe(32)
+    try:
+        manager.discover()
+    except Exception as exc:
+        print(f"Initial iPhone discovery warning: {exc}", file=sys.stderr)
+    try:
+        server = start_local_server()
+    except OSError as exc:
+        raise SystemExit(f"Could not start local bridge on 127.0.0.1:8765: {exc}")
+    print("Ghost GPS local bridge is ready.")
+    print("Open the dashboard on this PC and enter this one-time pairing code:")
+    print(f"\n{bridge_token}\n")
+    print("Bridge API: http://127.0.0.1:8765 (local PC only). Keep this window open.")
     try:
         while True:
-            discovered = manager.discover()
-            publish_devices(client, discovered)
-            client.request("PUT", "presence", {"online": True, "bridgeId": bridge_id(), "appVersion": "0.1.0", "lastSeen": int(time.time() * 1000)})
             try:
-                client.listen()
-            except requests.RequestException as exc:
-                print(f"Cloud connection lost; retrying: {exc}", file=sys.stderr)
-                client._refresh()
-                time.sleep(2)
+                time.sleep(1)
+            except KeyboardInterrupt:
+                raise
     except KeyboardInterrupt:
         print("Stopping sessions and restoring connected devices…")
     finally:
+        server.shutdown()
         manager.shutdown()
-        try:
-            client.request("PUT", "presence", {"online": False, "bridgeId": bridge_id(), "lastSeen": int(time.time() * 1000)})
-        except requests.RequestException:
-            pass
 
 
 if __name__ == "__main__":

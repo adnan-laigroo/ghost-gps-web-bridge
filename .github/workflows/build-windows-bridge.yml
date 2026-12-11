@@ -26,7 +26,7 @@ jobs:
       - name: Package bridge
         run: >-
           pyinstaller --noconfirm --clean --onedir --console --name GhostGPSBridge
-          --collect-all pymobiledevice3 --collect-all keyring --collect-all pytun_pmd3
+          --collect-all pymobiledevice3 --collect-all pytun_pmd3
           --collect-all pykdebugparser bridge/bridge.py
       - name: Verify frozen runtime imports
         run: .\dist\GhostGPSBridge\GhostGPSBridge.exe --bundle-smoke-check

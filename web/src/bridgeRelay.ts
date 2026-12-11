@@ -1,16 +1,4 @@
-import { onValue, push, ref, remove, set, type Unsubscribe } from '@firebase/database'
-import type { User } from '@firebase/auth'
-import { firebaseDatabase } from './firebase'
-
 export type BridgeCommandType = 'discover' | 'set_target' | 'start' | 'stop_restore' | 'play_route' | 'pause_route' | 'joystick'
-export type BridgeCommand = {
-  commandId: string
-  type: BridgeCommandType
-  deviceId?: string
-  createdAt: number
-  expiresAt: number
-  payload: Record<string, unknown>
-}
 export type BridgeDevice = {
   id: string
   name: string
@@ -27,36 +15,45 @@ export type BridgeDevice = {
   lastSeen?: number
 }
 
-function database() {
-  if (!firebaseDatabase) throw new Error('Firebase is not configured. Copy cloud/.env.example to .env and fill in your Firebase web app settings.')
-  return firebaseDatabase
+const tokenKey = 'ghostgps.local-bridge-token.v1'
+const bridgeUrl = 'http://127.0.0.1:8765'
+
+export function getBridgeToken() {
+  return localStorage.getItem(tokenKey) ?? ''
 }
 
-export function watchBridge(user: User, onState: (value: any) => void, onError: (error: Error) => void): Unsubscribe {
-  return onValue(ref(database(), `users/${user.uid}/bridges`), snapshot => onState(snapshot.val() ?? {}), error => onError(error))
+export function saveBridgeToken(value: string) {
+  const token = value.trim()
+  if (token) localStorage.setItem(tokenKey, token)
+  else localStorage.removeItem(tokenKey)
 }
 
-export async function sendBridgeCommand(user: User, bridgeId: string, type: BridgeCommandType, deviceId?: string, payload: Record<string, unknown> = {}) {
-  const commands = ref(database(), `users/${user.uid}/bridges/${bridgeId}/commands`)
-  const commandRef = push(commands)
-  if (!commandRef.key) throw new Error('Could not allocate a command ID.')
-  const createdAt = Date.now()
-  const command: BridgeCommand = {
-    commandId: commandRef.key,
-    type,
-    ...(deviceId ? { deviceId } : {}),
-    createdAt,
-    expiresAt: createdAt + 60_000,
-    payload,
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = getBridgeToken()
+  if (!token) throw new Error('Enter the pairing code shown in the Windows bridge window.')
+  let response: Response
+  try {
+    response = await fetch(`${bridgeUrl}${path}`, {
+      ...init,
+      headers: { 'Content-Type': 'application/json', 'X-Bridge-Token': token, ...init.headers },
+      signal: AbortSignal.timeout(12_000),
+      ...({ targetAddressSpace: 'loopback' } as RequestInit),
+    })
+  } catch {
+    throw new Error('Cannot reach the local bridge. Start GhostGPSBridge.exe on this PC and allow its local connection in your browser.')
   }
-  await set(commandRef, command)
-  return command.commandId
+  const body = await response.json().catch(() => ({})) as { error?: string }
+  if (!response.ok) throw new Error(body.error || (response.status === 401 ? 'Pairing code is incorrect.' : `Local bridge returned ${response.status}.`))
+  return body as T
 }
 
-export function watchCommandResult(user: User, bridgeId: string, commandId: string, callback: (result: unknown) => void): Unsubscribe {
-  return onValue(ref(database(), `users/${user.uid}/bridges/${bridgeId}/results/${commandId}`), snapshot => callback(snapshot.val()))
+export function fetchBridgeState() {
+  return request<{ online: boolean; devices: BridgeDevice[] }>('/api/state')
 }
 
-export async function removeExpiredCommand(user: User, bridgeId: string, commandId: string) {
-  await remove(ref(database(), `users/${user.uid}/bridges/${bridgeId}/commands/${commandId}`))
+export async function sendBridgeCommand(type: BridgeCommandType, deviceId?: string, payload: Record<string, unknown> = {}) {
+  return request<{ state: string; message: string }>('/api/command', {
+    method: 'POST',
+    body: JSON.stringify({ type, deviceId, payload }),
+  })
 }
