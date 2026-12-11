@@ -206,7 +206,13 @@ class PhysicalDeviceManager:
 
     def list_devices(self, error: str | None = None) -> list[dict]:
         with self._lock:
-            values = deepcopy(list(self._devices.values()))
+            values = []
+            for udid, device in self._devices.items():
+                worker = self._workers.get(udid)
+                current = deepcopy(device)
+                if worker:
+                    current.update(self._public_worker(udid, worker))
+                values.append(current)
         if error:
             for value in values:
                 value["error"] = error
@@ -398,7 +404,7 @@ class PhysicalDeviceManager:
             start_worker = self._workers.get(udid, {})
             startup_transport = start_worker.get("transport_mode")
         deadline = time.monotonic() + (30 if startup_transport == "Wi-Fi" else 60)
-        ready_marker = "Ghost GPS Multi keep-alive active:"
+        ready_marker = "GhostGPSBridge location session ready:"
         while time.monotonic() < deadline:
             with self._lock:
                 worker = self._workers.get(udid)

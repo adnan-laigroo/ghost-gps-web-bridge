@@ -42,6 +42,11 @@ if __name__ == "__main__" and sys.argv[1:2] == ["--pmd-location-cli"]:
         active.update(service=self, latitude=latitude, longitude=longitude)
 
     async def keep_location_until_stopped():
+        if active["service"] is not None:
+            print(
+                f"GhostGPSBridge location session ready: {active['latitude']}, {active['longitude']}",
+                flush=True,
+            )
         waiter = asyncio.create_task(asyncio.to_thread(sys.stdin.readline))
         while True:
             done, _ = await asyncio.wait({waiter}, timeout=1.5)
