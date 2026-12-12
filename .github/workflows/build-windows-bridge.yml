@@ -27,9 +27,14 @@ jobs:
         run: >-
           pyinstaller --noconfirm --clean --onedir --console --name GhostGPSBridge
           --collect-all pymobiledevice3 --collect-all pytun_pmd3
-          --collect-all pykdebugparser bridge/bridge.py
+          --collect-all pykdebugparser --recursive-copy-metadata pymobiledevice3
+          bridge/bridge.py
       - name: Verify frozen runtime imports
         run: .\dist\GhostGPSBridge\GhostGPSBridge.exe --bundle-smoke-check
+      - name: Verify frozen location CLI and dependency metadata
+        run: >-
+          .\dist\GhostGPSBridge\GhostGPSBridge.exe --pmd-location-cli
+          developer dvt simulate-location set --help
       - name: Publish bridge artifact
         uses: actions/upload-artifact@v4
         with:
