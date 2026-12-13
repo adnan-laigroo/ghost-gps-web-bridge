@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Setup and troubleshooting guide for Ghost GPS authorized iPhone developer-location testing." />
+    <meta name="theme-color" content="#0b1117" />
+    <title>Setup and troubleshooting guide · Ghost GPS</title>
+    <style>
+      :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eaf1f3;background:#0b1117;font-synthesis:none;text-rendering:optimizeLegibility;--muted:#9eafb7;--mint:#4ce0b6;--line:#2a3944;--panel:#121b24}*{box-sizing:border-box}body{margin:0;line-height:1.7;background:radial-gradient(ellipse at 45% -20%,#1c3440 0,#101a23 40%,#0b1117 75%)}a{color:#79e1c1}.bar{height:66px;border-bottom:1px solid #ffffff18;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100vw - 900px)/2));background:#0b1117e8;position:sticky;top:0}.brand{display:flex;align-items:center;gap:10px;color:#f0f6f7;text-decoration:none;font-weight:750}.mark{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:#173a33;border:1px solid #2c7561;color:var(--mint)}.bar nav{display:flex;gap:20px;font-size:13px}.bar nav a{text-decoration:none;color:#c2ced2}.wrap{max-width:900px;margin:0 auto;padding:44px 24px 60px}header.intro{margin-bottom:28px}.kicker{color:var(--mint);font:600 11px ui-monospace,monospace;letter-spacing:1px}h1,h2,h3{line-height:1.2;letter-spacing:-.025em}h1{font-size:clamp(32px,5vw,48px);margin:12px 0}h2{font-size:25px;margin:36px 0 12px}h3{font-size:17px;margin:24px 0 6px}.lead{font-size:18px;color:#c4d0d4;max-width:760px}.callout,.card{border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#141f28,#101820);padding:18px 20px;margin:22px 0}.callout{border-color:#3e493d;background:#1a201a;color:#c6d0bd}.callout strong{color:#e0e9d9}.steps{padding-left:25px}.steps li{padding:0 0 10px 7px}.steps b{color:#f0f5f6}.table{width:100%;border-collapse:collapse;margin:15px 0}.table th,.table td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}.table th{color:#d9e5e8;font-size:13px}.table td{color:#b1bec3;font-size:14px}.code{font-family:ui-monospace,SFMono-Regular,monospace;background:#091117;border:1px solid #2b3943;border-radius:5px;padding:2px 5px;color:#cae8df}.btn{display:inline-flex;align-items:center;justify-content:center;margin:10px 0;padding:11px 15px;border-radius:8px;background:var(--mint);color:#062b25;font-size:14px;font-weight:700;text-decoration:none}.faq{border-top:1px solid var(--line);padding-top:12px}.ad-slot{min-height:0;margin:22px auto;max-width:100%;text-align:center}.ad-slot[hidden]{display:none}.ad-label{display:block;color:#82929a;font-size:10px;margin:0 0 5px}.foot{border-top:1px solid #ffffff18;margin-top:42px;padding-top:18px;color:#90a0a8;font-size:12px;display:flex;justify-content:space-between;gap:15px}.foot a{margin-left:12px}.small{font-size:13px;color:var(--muted)}@media(max-width:600px){.bar{height:58px;padding:0 14px}.bar nav{gap:11px;font-size:11px}.wrap{padding:30px 15px 42px}.lead{font-size:16px}.card,.callout{padding:14px}.table th,.table td{padding:8px 5px;font-size:12px}.foot{display:block}.foot a{margin:0 12px 0 0}}
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <a class="brand" href="../" aria-label="Ghost GPS dashboard"><span class="mark">G</span><span>GhostGPS <small style="display:block;color:#91a1a9;font-size:9px;letter-spacing:1.3px">TEST CONTROL</small></span></a>
+      <nav aria-label="Main navigation"><a href="../">Dashboard</a><a href="../#setup">Bridge setup</a></nav>
+    </div>
+    <main class="wrap">
+      <header class="intro">
+        <div class="kicker">HELP · WINDOWS BRIDGE</div>
+        <h1>Set up and troubleshoot Ghost GPS</h1>
+        <p class="lead">Use this guide to connect a Windows PC to an iPhone and run an authorized developer-location test. The bridge and phone must stay connected during a test.</p>
+      </header>
+
+      <div class="ad-slot" id="ad-top" hidden aria-label="Advertisement"><span class="ad-label">Advertisement</span></div>
+
+      <aside class="callout"><strong>Know what the tool does:</strong> Ghost GPS uses Apple's developer location simulation for testing. It is not a permanent, system-wide GPS override, and apps may detect or ignore simulated coordinates. Use it only on devices you own or are authorized to test.</aside>
+
+      <h2>First-time setup</h2>
+      <ol class="steps">
+        <li><b>Pair the phone with Windows.</b> Unlock your iPhone, connect by USB, accept <span class="code">Trust This Computer</span>, and enable Developer Mode if iOS asks. Keep the screen unlocked for initial pairing.</li>
+        <li><b>Download and extract the bridge.</b> Get the latest ZIP from the dashboard's Windows bridge section. Extract the whole archive to a normal folder; do not run the executable from inside the ZIP.</li>
+        <li><b>Start the bridge.</b> Run <span class="code">GhostGPSBridge.exe</span> and keep its console window open. Windows Firewall may ask whether to allow it; the bridge listens only on this PC's loopback address.</li>
+        <li><b>Connect the dashboard on that same PC.</b> Open the hosted dashboard in current Chrome or Edge, choose Connect this PC, and enter the one-time pairing code printed by the bridge.</li>
+        <li><b>Discover and apply a test target.</b> Click Discover, select the iPhone, choose a map point or enter valid latitude and longitude, and use Apply &amp; start. Confirm a test result in a location-aware app that supports Apple's developer simulation.</li>
+      </ol>
+      <a class="btn" href="../">Open Ghost GPS dashboard</a>
+
+      <h2>Common problems</h2>
+      <table class="table">
+        <thead><tr><th>What you see</th><th>Try this</th></tr></thead>
+        <tbody>
+          <tr><td>No iPhone appears</td><td>Reconnect USB, unlock the phone, accept the Trust prompt, then click Discover. Make sure Apple Devices or iTunes device support is installed and working.</td></tr>
+          <tr><td>Bridge says connected, but Start fails</td><td>Download the newest bridge ZIP, close every older bridge window, extract the entire ZIP into a fresh folder, and launch the new executable. Keep the phone connected while starting.</td></tr>
+          <tr><td>Coordinates do not change in an app</td><td>First check the dashboard's location status. If it says error, copy the full bridge log from <span class="code">%TEMP%\ghost-gps-multi-logs</span>. If it says running, remember that apps can ignore or detect developer-simulated coordinates.</td></tr>
+          <tr><td>Stop &amp; restore fails after unplugging</td><td>Reconnect the iPhone by USB or paired Wi-Fi, wait for Discover to show it online, then select Stop &amp; restore. A disconnected phone cannot receive the restore command.</td></tr>
+          <tr><td>Pairing code no longer works</td><td>Restart the bridge and enter the new code printed in its window. The code changes each time the bridge starts.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="ad-slot" id="ad-middle" hidden aria-label="Advertisement"><span class="ad-label">Advertisement</span></div>
+
+      <h2>A safe testing workflow</h2>
+      <div class="card">
+        <h3>Before changing a location</h3>
+        <p>Record the phone model, iOS version, app version, selected coordinates, connection type, and whether the bridge reports the session as running. Change one variable at a time and keep the cable connected until the test is complete.</p>
+        <h3>When moving between targets</h3>
+        <p>Use the map or coordinate fields to set the next target while the session is active. If the dashboard shows an error or an old location, stop and restore while the phone is reachable, then reconnect and start a fresh test.</p>
+        <h3>When reporting a problem</h3>
+        <p>Include the bridge version, Windows version, iPhone model, iOS version, connection type, exact dashboard status, and the latest log text. Remove personal device identifiers before posting logs publicly.</p>
+      </div>
+
+      <h2>FAQ</h2>
+      <section class="faq">
+        <h3>Does this make Google Maps, Find My, or every app show the selected location?</h3>
+        <p>No. Apple's developer simulation is intended for development testing. Apps and services may ignore it, detect it, or continue using other location signals.</p>
+        <h3>Can another PC on the same Wi-Fi control this bridge?</h3>
+        <p>No. The bridge accepts local browser connections on the same PC only. It does not provide a remote cloud relay.</p>
+        <h3>Can I unplug the iPhone during a test?</h3>
+        <p>Keep it connected while testing. A cable removal may end the simulation, and the bridge cannot stop or restore a device it can no longer reach.</p>
+      </section>
+
+      <div class="ad-slot" id="ad-bottom" hidden aria-label="Advertisement"><span class="ad-label">Advertisement</span></div>
+
+      <footer class="foot"><span>Ghost GPS · Authorized device testing</span><span><a href="../">Dashboard</a><a href="https://github.com/adnan-laigroo/ghost-gps-web-bridge/issues">Report a problem</a></span></footer>
+    </main>
+    <script>
+      // Live ads stay disabled until the site has ad-network approval, publisher
+      // IDs, and any required certified consent platform. Keep ads on this guide,
+      // never beside the interactive device controls.
+      const adConfig = { approved: false, client: '', slots: { top: '', middle: '', bottom: '' } };
+      const validClient = /^ca-pub-\d+$/.test(adConfig.client);
+      const validSlots = Object.values(adConfig.slots).every((slot) => /^\d+$/.test(slot));
+      if (adConfig.approved && validClient && validSlots) {
+        const script = document.createElement('script');
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adConfig.client}`;
+        script.onload = () => Object.entries(adConfig.slots).forEach(([name, slot]) => {
+          const container = document.getElementById(`ad-${name}`);
+          const ad = document.createElement('ins');
+          ad.className = 'adsbygoogle';
+          ad.style.cssText = 'display:block;min-height:100px';
+          ad.dataset.adClient = adConfig.client;
+          ad.dataset.adSlot = slot;
+          ad.dataset.adFormat = 'auto';
+          ad.dataset.fullWidthResponsive = 'true';
+          container.appendChild(ad);
+          container.hidden = false;
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        });
+        document.head.appendChild(script);
+      }
+    </script>
+  </body>
+</html>
