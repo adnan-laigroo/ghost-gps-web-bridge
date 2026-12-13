@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Security and privacy information for the Ghost GPS local Windows bridge." />
+  <meta name="theme-color" content="#0b1117" />
+  <title>Security and privacy · Ghost GPS</title>
+  <link rel="stylesheet" href="../site-pages.css" />
+</head>
+<body>
+  <div class="bar"><a class="brand" href="../" aria-label="Ghost GPS dashboard"><span class="mark">G</span><span>GhostGPS <small style="display:block;color:#91a1a9;font-size:9px;letter-spacing:1.3px">TEST CONTROL</small></span></a><nav aria-label="Main navigation"><a href="../">Dashboard</a><a href="../guide/">Setup guide</a><a href="../help/">Help</a></nav></div>
+  <main class="wrap">
+    <header class="intro"><div class="kicker">SECURITY · PRIVACY</div><h1>How the local bridge works</h1><p class="lead">Location commands go from the browser to the bridge running on the same PC. This site does not relay device commands through a cloud backend.</p></header>
+    <section class="card">
+      <h2>Connection and pairing</h2>
+      <ul class="list"><li>The bridge listens only on <code>127.0.0.1</code> on the PC where it is running; it is not an API for other computers on the Wi-Fi.</li><li>Each bridge run creates a random pairing code. Treat it as a secret and do not share it.</li><li>The browser stores the pairing token locally until you disconnect or clear site data. Anyone who can use the same unlocked Windows account and browser profile may be able to control the bridge while it is running.</li><li>The bridge keeps full iPhone identifiers on the PC. The dashboard shows opaque aliases instead.</li></ul>
+    </section>
+    <section class="card">
+      <h2>Location and third-party services</h2>
+      <p class="muted">The bridge uses Apple's developer location simulation for authorized testing. It is not a permanent system-wide GPS override, and apps may detect or ignore simulated locations. Use it only with devices you own or are authorized to test.</p>
+      <p class="muted">The map and address search use third-party map tile and geocoding services. Avoid searching private addresses if you do not want them disclosed to those providers.</p>
+    </section>
+    <aside class="callout"><strong>Protect your test session.</strong> Disconnect when finished, close the bridge window on shared PCs, and never post pairing codes, Apple credentials, or full device identifiers in a report.</aside>
+    <footer class="foot"><span>Ghost GPS · Authorized device testing</span><span><a href="../">Dashboard</a><a href="../downloads/">Downloads</a><a href="../help/">Help</a></span></footer>
+  </main>
+</body>
+</html>

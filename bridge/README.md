@@ -4,7 +4,7 @@ The bridge runs on the Windows PC paired with the authorized iPhone. It starts a
 
 ## Downloaded Windows app
 
-1. Download and extract the [latest Windows x64 bridge ZIP](https://github.com/adnan-laigroo/ghost-gps-web-bridge/releases/latest/download/GhostGPSBridge-Windows-x64.zip).
+1. Download and extract the [latest Windows x64 bridge ZIP](https://adnan-laigroo.github.io/ghost-gps-web-bridge/downloads/GhostGPSBridge-Windows-x64.zip).
 2. Run `GhostGPSBridge.exe` and keep the console window open.
 3. Copy the pairing code from the console.
 4. Open the hosted dashboard on that same PC in current Chrome or Edge, paste the code, and select **Connect this PC**. Approve local/loopback access if the browser asks.
