@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+  <title id="title">Ghost GPS dashboard overview</title>
+  <desc id="desc">Illustrated view of the dashboard's local bridge panel and location workspace.</desc>
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#13222c"/><stop offset="1" stop-color="#0b1117"/></linearGradient><style>.ui{font-family:Arial,sans-serif;fill:#eaf1f3}.muted{font-family:Arial,sans-serif;fill:#9eafb7}.tiny{font:11px Arial,sans-serif;fill:#9eafb7}.label{font:12px Arial,sans-serif;fill:#a9b9c0}.mono{font:12px monospace;fill:#cde1e0}</style></defs>
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1440" height="68" fill="#0b1117" stroke="#273641"/>
+  <rect x="34" y="16" width="38" height="38" rx="11" fill="#173a33" stroke="#2c7561"/><text x="52" y="42" text-anchor="middle" font-size="20" font-weight="bold" fill="#4ce0b6">G</text>
+  <text class="ui" x="84" y="34" font-size="18" font-weight="bold">GhostGPS</text><text class="tiny" x="84" y="50" letter-spacing="2">TEST CONTROL</text>
+  <text class="muted" x="344" y="42" font-size="14">Controls</text><text class="muted" x="435" y="42" font-size="14">Windows bridge</text><text class="muted" x="570" y="42" font-size="14">Help</text>
+  <rect x="1240" y="14" width="166" height="40" rx="10" fill="#14212a" stroke="#354751"/><text class="ui" x="1323" y="39" text-anchor="middle" font-size="13">Connect this PC ↓</text>
+  <text class="tiny" x="56" y="108" letter-spacing="2">AUTHORIZED DEVICE TESTING</text><text class="ui" x="56" y="148" font-size="30" font-weight="bold">Location test control</text><text class="muted" x="56" y="178" font-size="15">Connect the Windows bridge, choose a connected iPhone, and send a test location.</text>
+  <rect x="56" y="202" width="1328" height="220" rx="15" fill="#111b24" stroke="#2a3944"/>
+  <text class="tiny" x="80" y="235" letter-spacing="2">LOCAL CONTROL</text><text class="ui" x="80" y="268" font-size="21" font-weight="bold">Device fleet (0)</text><text class="muted" x="80" y="293" font-size="13">Controls only phones connected to this PC.</text>
+  <rect x="80" y="313" width="1280" height="87" rx="11" fill="#14221d" stroke="#316c5b"/>
+  <text class="ui" x="102" y="341" font-size="16" font-weight="bold">Connect this PC</text><text class="muted" x="102" y="363" font-size="12">Run GhostGPSBridge.exe on this PC, then paste its pairing code below.</text>
+  <rect x="102" y="373" width="960" height="19" rx="5" fill="#0b131a" stroke="#34444e"/><text class="tiny" x="112" y="387">One-time pairing code</text><rect x="1080" y="373" width="255" height="20" rx="5" fill="#4ce0b6"/><text x="1207" y="388" text-anchor="middle" font-size="12" font-weight="bold" fill="#092b24">Connect bridge</text>
+  <rect x="56" y="444" width="1328" height="405" rx="15" fill="#111b24" stroke="#2a3944"/>
+  <text class="tiny" x="80" y="478" letter-spacing="2">LOCATION WORKSPACE</text><text class="ui" x="80" y="510" font-size="21" font-weight="bold">Choose a test location</text><text class="muted" x="80" y="534" font-size="13">Pick a point, then use Apply &amp; start on a connected iPhone.</text>
+  <text class="label" x="80" y="580">Latitude</text><text class="label" x="512" y="580">Longitude</text><text class="label" x="944" y="580">Location label</text>
+  <rect x="80" y="592" width="412" height="50" rx="8" fill="#0b131a" stroke="#34444e"/><rect x="512" y="592" width="412" height="50" rx="8" fill="#0b131a" stroke="#34444e"/><rect x="944" y="592" width="416" height="50" rx="8" fill="#0b131a" stroke="#34444e"/>
+  <text class="ui" x="98" y="623" font-size="14">51.5072</text><text class="ui" x="530" y="623" font-size="14">-0.1276</text><text class="ui" x="962" y="623" font-size="14">London</text>
+  <rect x="80" y="662" width="1280" height="155" rx="9" fill="#dce5dc"/>
+  <path d="M80 770 C220 710 300 820 450 740 S730 760 820 680 1120 720 1360 650 M80 700 C240 740 350 665 520 695 S860 780 990 700 1190 750 1360 720" fill="none" stroke="#e6a274" stroke-width="5" opacity=".85"/>
+  <path d="M160 662L220 817M390 662L440 817M700 662L650 817M1080 662L1150 817" stroke="#bbc7b9" stroke-width="3"/>
+  <path d="M80 740L1360 740M80 790L1360 790" stroke="#c5d2c4" stroke-width="2"/>
+  <circle cx="733" cy="739" r="12" fill="#4ce0b6" stroke="#0b1117" stroke-width="4"/><text x="733" y="735" text-anchor="middle" font-family="Arial" font-size="11" fill="#24333a">Map preview</text>
+  <text class="tiny" x="80" y="835">Illustrated interface preview · the real map uses OpenStreetMap</text>
+</svg>

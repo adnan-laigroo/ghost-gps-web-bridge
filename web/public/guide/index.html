@@ -26,9 +26,24 @@
 
       <aside class="callout"><strong>Know what the tool does:</strong> Ghost GPS uses Apple's developer location simulation for testing. It is not a permanent, system-wide GPS override, and apps may detect or ignore simulated coordinates. Use it only on devices you own or are authorized to test.</aside>
 
+      <h2>Before you start</h2>
+      <section class="card" aria-label="Requirements">
+        <ul class="steps">
+          <li><b>Windows PC:</b> use the 64-bit Windows PC that will run the bridge and is paired with your iPhone.</li>
+          <li><b>iPhone:</b> iOS 17 or later, unlocked for setup, with Developer Mode enabled. Trust this PC when iOS asks.</li>
+          <li><b>Browser:</b> current Chrome or Edge on the same PC as the bridge. Allow the browser's local network access prompt so it can reach the bridge on this PC.</li>
+          <li><b>Connection:</b> USB is recommended for first-time pairing and the most reliable test. Paired Wi-Fi is optional and environment-dependent.</li>
+          <li><b>Internet:</b> needed to load the hosted dashboard, map tiles, and place search. After the page loads, device commands travel locally between that browser and the bridge.</li>
+        </ul>
+      </section>
+      <figure class="guide-shot">
+        <img src="./images/dashboard-overview.svg" alt="Illustrated Ghost GPS dashboard showing the local PC pairing panel and location picker" loading="lazy" />
+        <figcaption><b>Dashboard overview (illustration).</b> Connect the local Windows bridge first, then choose coordinates in the location workspace.</figcaption>
+      </figure>
+
       <h2>First-time setup</h2>
       <ol class="steps">
-        <li><b>Pair the phone with Windows.</b> Unlock your iPhone, connect by USB, accept <span class="code">Trust This Computer</span>, and enable Developer Mode if iOS asks. Keep the screen unlocked for initial pairing.</li>
+        <li><b>Pair the phone with Windows.</b> Unlock your iPhone, connect by USB, accept <span class="code">Trust This Computer</span>, and enable Developer Mode in iPhone Settings if needed. Keep the screen unlocked for initial pairing.</li>
         <li><b>Download and extract the bridge.</b> Get the latest ZIP from the dashboard's Windows bridge section. Extract the whole archive to a normal folder; do not run the executable from inside the ZIP.</li>
         <li><b>Start the bridge.</b> Run <span class="code">GhostGPSBridge.exe</span> and keep its console window open. Windows Firewall may ask whether to allow it; the bridge listens only on this PC's loopback address.</li>
         <li><b>Connect the dashboard on that same PC.</b> Open the hosted dashboard in current Chrome or Edge, choose Connect this PC, and enter the one-time pairing code printed by the bridge.</li>
@@ -36,17 +51,30 @@
       </ol>
       <a class="btn" href="../">Open Ghost GPS dashboard</a>
 
+      <h2>USB and Wi-Fi connection</h2>
+      <section class="card">
+        <h3>Start with USB</h3>
+        <p>USB is the recommended setup path: trust and pair the iPhone once, then discover it from the dashboard. Keep the cable attached while validating a test.</p>
+        <h3>Try paired Wi-Fi after USB pairing</h3>
+        <p>Wi-Fi requires the iPhone and PC to share the same private network, with local Bonjour/device discovery allowed. Guest Wi-Fi, access-point isolation, VPNs, firewall rules, or missing Apple device services can prevent discovery. Start a test over USB first to prepare the developer tunnel; if Wi-Fi is not reported as available, reconnect by USB and continue there.</p>
+      </section>
+
       <h2>Common problems</h2>
       <table class="table">
         <thead><tr><th>What you see</th><th>Try this</th></tr></thead>
         <tbody>
           <tr><td>No iPhone appears</td><td>Reconnect USB, unlock the phone, accept the Trust prompt, then click Discover. Make sure Apple Devices or iTunes device support is installed and working.</td></tr>
           <tr><td>Bridge says connected, but Start fails</td><td>Download the newest bridge ZIP, close every older bridge window, extract the entire ZIP into a fresh folder, and launch the new executable. Keep the phone connected while starting.</td></tr>
-          <tr><td>Coordinates do not change in an app</td><td>First check the dashboard's location status. If it says error, copy the full bridge log from <span class="code">%TEMP%\ghost-gps-multi-logs</span>. If it says running, remember that apps can ignore or detect developer-simulated coordinates.</td></tr>
+          <tr><td>Coordinates do not change in an app</td><td>First check the dashboard's location status. If it says error, press Win+R, enter <span class="code">%TEMP%\ghost-gps-multi-logs</span>, open the newest <span class="code">.log</span> file in Notepad, and include the relevant error text in your report. Remove device identifiers before sharing. If status says running, apps can still ignore or detect developer-simulated coordinates.</td></tr>
           <tr><td>Stop &amp; restore fails after unplugging</td><td>Reconnect the iPhone by USB or paired Wi-Fi, wait for Discover to show it online, then select Stop &amp; restore. A disconnected phone cannot receive the restore command.</td></tr>
           <tr><td>Pairing code no longer works</td><td>Restart the bridge and enter the new code printed in its window. The code changes each time the bridge starts.</td></tr>
         </tbody>
       </table>
+
+      <figure class="guide-shot">
+        <img src="./images/help-report-preview.svg" alt="Illustrated help page with troubleshooting and email report options" loading="lazy" />
+        <figcaption><b>Getting help (illustration).</b> Copy the report template and email it to support with the relevant log details.</figcaption>
+      </figure>
 
       <div class="ad-slot" id="ad-middle" hidden aria-label="Advertisement"><span class="ad-label">Advertisement</span></div>
 
@@ -72,7 +100,7 @@
 
       <div class="ad-slot" id="ad-bottom" hidden aria-label="Advertisement"><span class="ad-label">Advertisement</span></div>
 
-      <footer class="foot"><span>Ghost GPS · Authorized device testing</span><span><a href="../">Dashboard</a><a href="../help/#report">Report a problem</a><a href="../security/">Security</a></span></footer>
+      <footer class="foot"><span>Ghost GPS · Authorized device testing · <a href="mailto:adnanjan10@gmail.com?subject=Ghost%20GPS%20testing%20help">Email support</a></span><span><a href="../">Dashboard</a><a href="../help/#report">Report a problem</a><a href="../security/">Security</a></span></footer>
     </main>
     <script>
       // Live ads stay disabled until the site has ad-network approval, publisher
