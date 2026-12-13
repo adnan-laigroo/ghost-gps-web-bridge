@@ -14,6 +14,10 @@
       .guide-shot img{display:block;width:100%;height:auto}
       .guide-shot figcaption{padding:12px 16px;color:#aebbc0;font-size:13px}
       .guide-shot figcaption b{color:#edf4f5}
+      .req-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+      .req-grid .card{margin:8px 0}
+      .req-grid .list{padding-left:20px}
+      @media(max-width:680px){.req-grid{grid-template-columns:1fr}}
     </style>
   </head>
   <body>
@@ -33,28 +37,41 @@
       <aside class="callout"><strong>Know what the tool does:</strong> Ghost GPS uses Apple's developer location simulation for testing. It is not a permanent, system-wide GPS override, and apps may detect or ignore simulated coordinates. Use it only on devices you own or are authorized to test.</aside>
 
       <h2>Before you start</h2>
-      <section class="card" aria-label="Requirements">
-        <ul class="steps">
-          <li><b>Windows PC:</b> use the 64-bit Windows PC that will run the bridge and is paired with your iPhone.</li>
-          <li><b>iPhone:</b> iOS 17 or later, unlocked for setup, with Developer Mode enabled. Trust this PC when iOS asks.</li>
-          <li><b>Browser:</b> current Chrome or Edge on the same PC as the bridge. Allow the browser's local network access prompt so it can reach the bridge on this PC.</li>
-          <li><b>Connection:</b> USB is recommended for first-time pairing and the most reliable test. Paired Wi-Fi is optional and environment-dependent.</li>
-          <li><b>Internet:</b> needed to load the hosted dashboard, map tiles, and place search. After the page loads, device commands travel locally between that browser and the bridge.</li>
-        </ul>
-      </section>
+      <div class="req-grid" aria-label="Hardware and software requirements">
+        <section class="card"><h3>Hardware required</h3><ul class="list">
+          <li>Windows PC with a 64-bit processor. The public bridge download is for Windows x64; Windows 10 or 11 is recommended for this pilot.</li>
+          <li>iPhone running iOS 17 or later, available to pair with that PC.</li>
+          <li>USB data cable for first-time trust/pairing. A charge-only cable will not work.</li>
+          <li>For optional Wi-Fi use: both devices on the same private Wi-Fi network.</li>
+        </ul><p class="fine">No Mac, second server, or special GPS hardware is required. The pilot does not publish a minimum CPU or RAM specification.</p></section>
+        <section class="card"><h3>Software required</h3><ul class="list">
+          <li>Current Google Chrome or Microsoft Edge installed on the same PC as the bridge.</li>
+          <li>Apple Devices for Windows, or iTunes device support, so Windows can trust and communicate with the iPhone.</li>
+          <li>iPhone Developer Mode enabled (Settings → Privacy &amp; Security → Developer Mode).</li>
+          <li>Latest Ghost GPS Windows x64 ZIP, extracted completely before running.</li>
+          <li>Internet access to open the hosted site and load map/search content. After the page loads, bridge commands stay on that PC.</li>
+        </ul><p class="fine">The downloaded bridge bundles its runtime; testers do not need to install Python. Python 3.11 is needed only to run the bridge from source.</p></section>
+      </div>
+      <aside class="callout"><strong>Testing build.</strong> The Windows executable is unsigned and intended for authorized testing. Windows may show a publisher warning. This tool uses Apple's developer location simulation; it does not provide a permanent system-wide location change.</aside>
       <figure class="guide-shot">
         <img src="./images/dashboard-overview.svg" alt="Illustrated Ghost GPS dashboard showing the local PC pairing panel and location picker" loading="lazy" />
-        <figcaption><b>Dashboard overview (illustration).</b> Connect the local Windows bridge first, then choose coordinates in the location workspace.</figcaption>
+        <figcaption><b>Dashboard screen reference (illustration).</b> Connect the local Windows bridge first, then choose coordinates in the location workspace. The artwork is a guide visual; button positions can change between releases.</figcaption>
       </figure>
 
-      <h2>First-time setup</h2>
+      <h2>Step-by-step setup and test</h2>
       <ol class="steps">
-        <li><b>Pair the phone with Windows.</b> Unlock your iPhone, connect by USB, accept <span class="code">Trust This Computer</span>, and enable Developer Mode in iPhone Settings if needed. Keep the screen unlocked for initial pairing.</li>
-        <li><b>Download and extract the bridge.</b> Get the latest ZIP from the dashboard's Windows bridge section. Extract the whole archive to a normal folder; do not run the executable from inside the ZIP.</li>
-        <li><b>Start the bridge.</b> Run <span class="code">GhostGPSBridge.exe</span> and keep its console window open. Windows Firewall may ask whether to allow it; the bridge listens only on this PC's loopback address.</li>
-        <li><b>Connect the dashboard on that same PC.</b> Open the hosted dashboard in current Chrome or Edge, choose Connect this PC, and enter the one-time pairing code printed by the bridge.</li>
-        <li><b>Discover and apply a test target.</b> Click Discover, select the iPhone, choose a map point or enter valid latitude and longitude, and use Apply &amp; start. Confirm a test result in a location-aware app that supports Apple's developer simulation.</li>
+        <li><b>Prepare and pair the iPhone.</b> Install Apple Devices or iTunes device support on Windows. Connect the unlocked phone using a USB data cable and tap <span class="code">Trust This Computer</span>. If needed, open Settings → Privacy &amp; Security → Developer Mode, turn it on, restart the phone, then confirm Developer Mode after restart.</li>
+        <li><b>Download and extract the bridge.</b> Open <a href="../downloads/">Windows bridge downloads</a>, download the latest ZIP, then use Windows File Explorer's <span class="code">Extract All</span> into a normal folder. Do not run the EXE from inside the ZIP.</li>
+        <li><b>Start the bridge.</b> Open the extracted folder and run <span class="code">GhostGPSBridge.exe</span>. Leave its console window open; it shows the one-time pairing code. The code changes whenever the bridge restarts. Do not share it.</li>
+        <li><b>Connect the dashboard to this PC.</b> On the same Windows PC, open this hosted website in current Chrome or Edge, choose <span class="code">Connect this PC</span>, enter the bridge's one-time code, and approve the browser's Local Network/Loopback access prompt if shown.</li>
+        <li><b>Discover the iPhone.</b> Choose <span class="code">Discover iPhones</span>. The iPhone should appear as connected. If it does not, keep it unlocked, reconnect USB, check the Apple device service, then discover again.</li>
+        <li><b>Apply a test location.</b> Click a point on the map or enter latitude and longitude, select the phone, then choose <span class="code">Apply &amp; start</span>. Keep the USB cable connected while validating the session.</li>
+        <li><b>Finish safely.</b> Choose <span class="code">Stop &amp; restore</span> while the iPhone is still reachable, wait for the stopped/complete status, then disconnect the phone and close the bridge.</li>
       </ol>
+      <figure class="guide-shot">
+        <img src="./images/setup-sequence.svg" alt="Illustrated setup screens showing iPhone trust and Developer Mode, Windows ZIP extraction, and the bridge pairing code" loading="lazy" />
+        <figcaption><b>Setup screen references (illustrations).</b> The pairing code shown here is masked. Use the one printed in your own bridge window, and do not share it.</figcaption>
+      </figure>
       <a class="btn" href="../">Open Ghost GPS dashboard</a>
 
       <h2>USB and Wi-Fi connection</h2>
