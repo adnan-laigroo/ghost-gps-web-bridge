@@ -6,12 +6,13 @@ const downloadsUrl = `${basePath}downloads/`
 const guideUrl = `${basePath}guide/`
 const helpUrl = `${basePath}help/`
 const securityUrl = `${basePath}security/`
+const aboutUrl = `${basePath}about/`
 
 function App() {
   return <div className="app-shell">
     <header className="topbar">
       <a className="brand" href="#top" aria-label="Ghost GPS home"><span className="brand-mark" aria-hidden="true">G</span><span className="brand-copy"><strong>Ghost<span>GPS</span></strong><small>TEST CONTROL</small></span></a>
-      <nav className="main-nav" aria-label="Main navigation"><a href="#controls">Controls</a><a href="#setup">Windows bridge</a><a href={guideUrl}>Guides</a><a href={helpUrl}>Help</a></nav>
+      <nav className="main-nav" aria-label="Main navigation"><a href="#controls">Controls</a><a href="#setup">Windows bridge</a><a href={guideUrl}>Guides</a><a href={helpUrl}>Help</a><a href={aboutUrl}>About us</a></nav>
       <a className="account-button" href="#device-fleet-title">Connect this PC <span aria-hidden="true">↓</span></a>
     </header>
 
@@ -34,7 +35,7 @@ function App() {
 
       <aside className="capability-note"><span aria-hidden="true">i</span><p><b>Know what this tool changes.</b> It uses Apple's developer location simulation for authorized testing. It is not a permanent, system-wide GPS override; other apps may ignore or detect simulated locations. A real iPhone and Windows PC are required to validate device behavior.</p></aside>
 
-      <footer className="footer"><span>GHOST GPS · TEST CONTROL</span><span><a href={guideUrl}>Guides</a><a href={downloadsUrl}>Downloads</a><a href={helpUrl}>Help</a><a href={securityUrl}>Security</a></span></footer>
+      <footer className="footer"><span>GHOST GPS · TEST CONTROL</span><span><a href={guideUrl}>Guides</a><a href={downloadsUrl}>Downloads</a><a href={helpUrl}>Help</a><a href={securityUrl}>Security</a><a href={aboutUrl}>About us</a></span></footer>
     </main>
   </div>
 }
