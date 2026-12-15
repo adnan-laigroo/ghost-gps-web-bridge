@@ -2,9 +2,9 @@
 
 ## Current status
 
-There are no live ads yet. The `/guide/` page has three responsive ad positions, but its current loader is configured only for Google AdSense and remains disabled. Adsterra or Monetag/PropellerAds code cannot be activated until the publisher account and site are approved and the network provides the actual ad-unit code.
+The site is verified in Monetag and has one In-Page Push zone (zone `12496119`). Its tag is installed in the `<head>` of `/guide/` only. Monetag's installation check currently reports an error even though the live guide contains the tag; retry it from the zone page or contact Monetag support with the page URL if it continues to fail. Ads may take time to begin serving. The root dashboard intentionally does not load the ad tag.
 
-The location dashboard is a functional testing tool. Keep ads away from the map, device list, and Start/Stop controls. Do not trigger ads on clicks, force popups, or make ads a condition of using device controls. Use clearly labeled banner/native placements on help and guide pages instead.
+The location dashboard is a functional testing tool. Keep ads away from the map, device list, and Start/Stop controls. Do not trigger ads on clicks, force popups, or make ads a condition of using device controls. The current Monetag In-Page Push format may display an ad banner over the guide page. Confirm that it remains dismissible and does not obscure instructions on desktop or mobile.
 
 ## Publisher accounts
 
@@ -18,17 +18,16 @@ Adsterra says it has no publisher minimum-traffic requirement. Its current publi
 
 ## Activation after approval
 
-1. Add `https://ghostgps.datavaleai.com` to each publisher account and complete its ownership or site review.
-2. In each account, choose standard display or native banner units for the guide/help pages. Avoid popunder, full-screen, in-page push, or interstitial formats on this utility site.
-3. Copy the exact ad code and unit IDs supplied by the approved publisher account. Do not guess or reuse another publisher's IDs.
-4. Place the code only in the labeled content slots on `/guide/` (and add more content-page slots only if desired). Keep the ad controls separate from the live location dashboard.
-5. Add the exact publisher-specific `ads.txt` entries if the network requests them. Never invent an `ads.txt` seller ID.
-6. Review the network's privacy, consent, and disclosure requirements for the audience's countries before turning ads on.
-7. Build and deploy, then verify that each unit loads, is labeled “Advertisement,” and does not block the guide or controls.
+1. The Monetag site is already verified and zone `12496119` is created as In-Page Push.
+2. The tag is in `web/public/guide/index.html`. Keep it there unless intentionally approving ads on additional pages.
+3. Retry Monetag's Installation Check. If it still fails while `/guide/` visibly loads the tag, contact Monetag support with the zone ID and page URL.
+4. Add the exact publisher-specific `ads.txt` entries only if the network requests them. Never invent an `ads.txt` seller ID.
+5. Review the network's privacy, consent, and disclosure requirements for the audience's countries.
+6. Check the guide in desktop and mobile browsers with ad blockers disabled; ensure the ad can be dismissed and does not cover important setup steps.
 
 ## Existing AdSense loader
 
-`web/public/guide/index.html` currently contains a disabled AdSense-only loader. After selecting the network, replace or extend that loader with the exact approved code for the selected network. Keep `approved` false and the slots hidden until the account has approved the domain and real IDs have been entered.
+`web/public/guide/index.html` contains the active Monetag In-Page Push loader for zone `12496119`. Do not add duplicate copies of the same tag: Monetag warns that each duplicate runs independently and does not add revenue. No AdSense ad units have been activated.
 
 ## References
 
@@ -36,3 +35,5 @@ Adsterra says it has no publisher minimum-traffic requirement. Its current publi
 - [Adsterra publisher requirements and payouts](https://adsterra.com/blog/set-up-publishers-dashboard/)
 - [PropellerAds registration](https://propellerads.com/registration/)
 - [Monetag publisher signup](https://publishers.monetag.com/signUp)
+- [Monetag: install the ad tag](https://help.monetag.com/en/articles/6726318-how-do-i-get-started-as-a-publisher-paste-the-ad-tag-into-your-website)
+- [Monetag: In-Page Push format](https://help.monetag.com/en/articles/6959534-in-page-push-ipp)
