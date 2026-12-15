@@ -2,9 +2,9 @@
 
 ## Current status
 
-The site is verified in Monetag and has one In-Page Push zone (zone `12496119`). Its tag is installed in the `<head>` of `/guide/` only. Monetag's installation check currently reports an error even though the live guide contains the tag; retry it from the zone page or contact Monetag support with the page URL if it continues to fail. Ads may take time to begin serving. The root dashboard intentionally does not load the ad tag.
+The site is verified in Monetag and has one In-Page Push zone (zone `12496119`). Its tag is installed in the `<head>` of the root dashboard and `/guide/`. Monetag's installation check reported an error when the tag was only on `/guide/`; retry it now that it is on the root page. Ads may take time to begin serving.
 
-The location dashboard is a functional testing tool. Keep ads away from the map, device list, and Start/Stop controls. Do not trigger ads on clicks, force popups, or make ads a condition of using device controls. The current Monetag In-Page Push format may display an ad banner over the guide page. Confirm that it remains dismissible and does not obscure instructions on desktop or mobile.
+The location dashboard is a functional testing tool. Do not trigger ads on clicks, force popups, or make ads a condition of using device controls. The current Monetag In-Page Push format may display an ad banner over the dashboard and guide pages. Confirm that it remains dismissible and does not obscure location controls or instructions on desktop or mobile.
 
 ## Publisher accounts
 
@@ -19,8 +19,8 @@ Adsterra says it has no publisher minimum-traffic requirement. Its current publi
 ## Activation after approval
 
 1. The Monetag site is already verified and zone `12496119` is created as In-Page Push.
-2. The tag is in `web/public/guide/index.html`. Keep it there unless intentionally approving ads on additional pages.
-3. Retry Monetag's Installation Check. If it still fails while `/guide/` visibly loads the tag, contact Monetag support with the zone ID and page URL.
+2. The tag is installed in `web/index.html` (dashboard) and `web/public/guide/index.html` (guide).
+3. Retry Monetag's Installation Check. If it still fails while the root page visibly loads the tag, contact Monetag support with the zone ID and page URL.
 4. Add the exact publisher-specific `ads.txt` entries only if the network requests them. Never invent an `ads.txt` seller ID.
 5. Review the network's privacy, consent, and disclosure requirements for the audience's countries.
 6. Check the guide in desktop and mobile browsers with ad blockers disabled; ensure the ad can be dismissed and does not cover important setup steps.
