@@ -1,30 +1,38 @@
-# Ghost GPS ad setup
+# Ghost GPS advertising setup
 
 ## Current status
 
-The hosted dashboard has no live advertising. The interactive location-control page is a software tool, so ad code is intentionally kept away from its buttons, map, downloads, and device controls. The separate `/guide/` page contains original setup and troubleshooting material and has three responsive ad positions prepared; they remain disabled until the publisher is approved and supplies valid account and ad-unit IDs.
+There are no live ads yet. The `/guide/` page has three responsive ad positions, but its current loader is configured only for Google AdSense and remains disabled. Adsterra or Monetag/PropellerAds code cannot be activated until the publisher account and site are approved and the network provides the actual ad-unit code.
 
-Ads are not shown on every click. Do not add code that opens an ad popup when a visitor presses a device-control button. It can interrupt tests, create accidental ad interactions, and put the ad account at risk.
+The location dashboard is a functional testing tool. Keep ads away from the map, device list, and Start/Stop controls. Do not trigger ads on clicks, force popups, or make ads a condition of using device controls. Use clearly labeled banner/native placements on help and guide pages instead.
 
-## What is needed to activate Google AdSense
+## Publisher accounts
 
-1. Create or use the publisher's AdSense account and submit `https://adnan-laigroo.github.io/ghost-gps-web-bridge/` for review. Approval is controlled by Google; this code cannot guarantee it.
-2. If the site serves ads to visitors in the EEA, UK, or Switzerland, configure a Google-certified consent management platform as required by Google before enabling ads.
-3. After approval, create three responsive display ad units for the guide page and collect the publisher client ID (`ca-pub-…`) plus each numeric slot ID.
-4. In `web/public/guide/index.html`, fill the `adConfig` values and set `approved` to `true` only after the account/site review and required consent setup are complete.
-5. Add Google's exact `ads.txt` record at `web/public/ads.txt` using the publisher-specific value shown in the account, then deploy and verify the guide and AdSense diagnostics.
-6. If you want a rewarded ad for access to a page, configure it through an eligible ad product's supported offerwall/rewarded flow. That needs separate account approval and should not be wired to ordinary map, start, stop, or download clicks. Ad availability is not guaranteed.
+- [Adsterra publisher signup](https://beta.publishers.adsterra.com/signup/)
+- [PropellerAds signup](https://propellerads.com/registration/)
+- The PropellerAds signup page currently routes its **Publisher** option to [Monetag publisher signup](https://publishers.monetag.com/signUp). Use that official publisher route; do not create duplicate Monetag accounts.
 
-## Prepared placements
+The owner must enter account passwords, choose individual/company status, provide accurate contact and country details, accept the publisher agreement, verify the email, and complete any requested identity or payout checks. Do not commit payout details, identity documents, passwords, or ad account tokens to this repository.
 
-- `top`: after the guide introduction.
-- `middle`: after troubleshooting.
-- `bottom`: after the guide FAQ.
+Adsterra says it has no publisher minimum-traffic requirement. Its current published payout examples vary by method: $5 for Paxum, $25 for PayPal, $50 for local bank transfer, and $1,000 for standard wire transfer. Check the account dashboard for the methods currently available in the publisher's country. See [Adsterra's publisher requirements and payment guide](https://adsterra.com/blog/set-up-publishers-dashboard/).
 
-These positions are separate from functional controls and visibly labeled “Advertisement” when active. Auto ads, vignette frequency, consent prompts, and eligibility are managed in the publisher account; do not simulate them with homegrown popup code.
+## Activation after approval
 
-## Official policy references
+1. Add `https://ghostgps.datavaleai.com` to each publisher account and complete its ownership or site review.
+2. In each account, choose standard display or native banner units for the guide/help pages. Avoid popunder, full-screen, in-page push, or interstitial formats on this utility site.
+3. Copy the exact ad code and unit IDs supplied by the approved publisher account. Do not guess or reuse another publisher's IDs.
+4. Place the code only in the labeled content slots on `/guide/` (and add more content-page slots only if desired). Keep the ad controls separate from the live location dashboard.
+5. Add the exact publisher-specific `ads.txt` entries if the network requests them. Never invent an `ads.txt` seller ID.
+6. Review the network's privacy, consent, and disclosure requirements for the audience's countries before turning ads on.
+7. Build and deploy, then verify that each unit loads, is labeled “Advertisement,” and does not block the guide or controls.
 
-- [AdSense placement policies](https://support.google.com/adsense/answer/1346295)
-- [AdSense program policies](https://support.google.com/adsense/answer/48182)
-- [Rewarded ad choice through Offerwall](https://support.google.com/adsense/answer/12726063)
+## Existing AdSense loader
+
+`web/public/guide/index.html` currently contains a disabled AdSense-only loader. After selecting the network, replace or extend that loader with the exact approved code for the selected network. Keep `approved` false and the slots hidden until the account has approved the domain and real IDs have been entered.
+
+## References
+
+- [Adsterra publisher signup](https://beta.publishers.adsterra.com/signup/)
+- [Adsterra publisher requirements and payouts](https://adsterra.com/blog/set-up-publishers-dashboard/)
+- [PropellerAds registration](https://propellerads.com/registration/)
+- [Monetag publisher signup](https://publishers.monetag.com/signUp)
